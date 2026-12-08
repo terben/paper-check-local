@@ -138,8 +138,19 @@ def split_rows(body):
     return rows
 
 
-def has_nonumber(s):
-    return re.search(r"\\(nonumber|notag)\b", s) is not None
+NONUMBER = ["nonumber", "notag"]
+
+
+def nonumber_aliases(text):
+    """Macros the paper defines as \\nonumber or \\notag (e.g. \\def\\nn{\\nonumber})."""
+    pat = (r"\\(?:(?:re|provide|new)command\*?\s*\{?\s*\\([A-Za-z]+)\s*\}?|def\s*\\([A-Za-z]+))"
+           r"\s*(?:\[0\])?\s*\{\s*\\(?:nonumber|notag)\s*\}")
+    return sorted({a or b for a, b in re.findall(pat, text)})
+
+
+def has_nonumber(s, names=None):
+    names = names or NONUMBER
+    return re.search(r"\\(%s)(?![A-Za-z])" % "|".join(map(re.escape, names)), s) is not None
 
 
 def last_content(text, start, end):
@@ -154,6 +165,7 @@ def last_content(text, start, end):
 def find_targets(text):
     """Return list of (kind, label_pos, annot_pos)."""
     targets = []
+    nonum = NONUMBER + nonumber_aliases(text)
     # equations
     for m in re.finditer(r"\\begin\{(\w+)\}", text):
         env = m.group(1)
@@ -165,14 +177,14 @@ def find_targets(text):
         b1 = text.index("\\end{%s}" % env, b0)
         body = text[b0:b1]
         if env in SINGLE_ENVS:
-            if has_nonumber(body):
+            if has_nonumber(body, nonum):
                 continue
             p = last_content(text, b0, b1)
             targets.append(("eq", p, p))
             continue
         for s, e, after in split_rows(body):
             seg = body[s:e]
-            if not seg.strip() or has_nonumber(seg):
+            if not seg.strip() or has_nonumber(seg, nonum):
                 continue
             p = last_content(text, b0 + s, b0 + e)
             annot = b0 + after if after is not None else p
@@ -207,11 +219,17 @@ def insert_labels(text, targets):
 
 
 def insert_annotations(text, targets, numbers):
-    inserts = []
-    for n, (kind, _, ap) in enumerate(targets):
+    """Insert the number comments. Targets without a number in the .aux are skipped.
+    Returns (annotated text, list of skipped (label, line number in the flattened text, line text))."""
+    inserts, missing = [], []
+    for n, (kind, lp, ap) in enumerate(targets):
         num = numbers.get("auto%s:%d" % (kind, n))
         if num is None:
-            raise RuntimeError("no number for auto%s:%d" % (kind, n))
+            line_no = text.count("\n", 0, lp) + 1
+            b = text.rfind("\n", 0, lp) + 1
+            e = text.find("\n", lp)
+            missing.append(("auto%s:%d" % (kind, n), line_no, text[b:e if e >= 0 else None].strip()[:100]))
+            continue
         note = "% " + LABEL_NAME[kind].format(num)
         # end of line after ap only whitespace -> append there, else add newline
         eol = text.find("\n", ap)
@@ -227,7 +245,36 @@ def insert_annotations(text, targets, numbers):
         out.append(s)
         last = b
     out.append(text[last:])
-    return "".join(out)
+    return "".join(out), missing
+
+
+def duplicate_numbers(targets, numbers):
+    """Equation numbers given to more than one target: a sign of rows that LaTeX does not number although
+    they carry no \\nonumber the script recognises (e.g. an unknown macro)."""
+    seen = {}
+    for n, (kind, *_) in enumerate(targets):
+        num = numbers.get("auto%s:%d" % (kind, n))
+        if kind == "eq" and num is not None:
+            seen.setdefault(num, []).append(n)
+    return sorted(k for k, v in seen.items() if len(v) > 1)
+
+
+def latex_errors(work, stem, limit=5):
+    """First error messages ('! ...' plus the line reference) of the LaTeX log."""
+    log = work / (stem + ".log")
+    if not log.exists():
+        return []
+    lines = log.read_text(encoding="latin-1").splitlines()
+    out = []
+    for i, l in enumerate(lines):
+        # amsmath complains about two labels in one equation: caused by the auxiliary label next to the
+        # author's own; the auxiliary label (inserted last) is the one that is kept, so this is harmless
+        if l.startswith("! ") and "Multiple \\label's" not in l:
+            ref = next((x.strip() for x in lines[i + 1:i + 6] if x.startswith("l.")), "")
+            out.append(f"{l[2:].strip()} {ref}".strip())
+            if len(out) >= limit:
+                break
+    return out
 
 
 # ---------------------------------------------------------------- compile
@@ -330,11 +377,33 @@ def prepare(main: Path, out: Path, engine: str = "auto", numbers: bool = True, v
                 with tempfile.TemporaryDirectory() as tmp:
                     work = compile_tex(main.parent, main.stem, insert_labels(text, targets), engine, tmp)
                     nums = read_aux_numbers(work / (main.stem + ".aux"))
-                    final = insert_annotations(text, targets, nums)
+                    errors = latex_errors(work, main.stem)
+                    final, missing = insert_annotations(text, targets, nums)
                     summary["numbers"] = True
+                    if errors:
+                        summary["latex_errors"] = len(errors)
+                        sys.stderr.write("warning: LaTeX reported errors while determining the numbers (numbers after "
+                                         "the first error may be missing or wrong); first errors in the log:\n"
+                                         + "".join(f"  {e}\n" for e in errors))
+                    if missing:
+                        summary["not_annotated"] = len(missing)
+                        sys.stderr.write(
+                            f"warning: {len(missing)} of {len(targets)} numbered objects got no number and are not "
+                            f"annotated. Usually they are not typeset at all (inside \\iffalse...\\fi, a comment "
+                            f"environment, an unused macro definition), or LaTeX stopped before them. "
+                            f"Line numbers refer to the prepared file without annotations:\n"
+                            + "".join(f"  {lab}  line {ln}: {snip}\n" for lab, ln, snip in missing))
+                    dups = duplicate_numbers(targets, nums)
+                    if dups:
+                        summary["duplicate_equation_numbers"] = dups
+                        sys.stderr.write(f"warning: equation number(s) {', '.join(dups)} were assigned to several "
+                                         f"rows; probably a row is unnumbered through a macro the script does not "
+                                         f"know. Check these annotations.\n")
+                    skipped = {lab for lab, *_ in missing}
                     counts = {}
-                    for k, *_ in targets:
-                        counts[k] = counts.get(k, 0) + 1
+                    for n, (k, *_) in enumerate(targets):
+                        if f"auto{k}:{n}" not in skipped:
+                            counts[k] = counts.get(k, 0) + 1
                     summary["annotated"] = counts
                     if verify:
                         work = compile_tex(main.parent, main.stem, final, engine, tmp)

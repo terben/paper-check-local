@@ -47,6 +47,23 @@ printed numbers of equations, tables, figures and sections added as comments (`%
 `--verify` checks that the prepared file typesets to the same words as the original. Figures are not
 passed to the models.
 
+Warnings of `prepare` and what they mean:
+
+- *N of M numbered objects got no number and are not annotated*, with label, line and text of each: the
+  script found an equation, caption or section that LaTeX did not number, usually because it is not
+  typeset at all (inside `\iffalse … \fi`, a `comment` environment, an unused macro definition) or because
+  LaTeX stopped before it. These objects are left without annotation; all others are annotated. Line
+  numbers refer to the prepared file without annotations (`prepare --no-numbers` writes exactly that file).
+- *LaTeX reported errors while determining the numbers*, with the first errors from the log: numbers
+  after the first error may be missing or wrong. Typical causes are missing figure files, packages or class
+  files in the paper's directory; the paper should compile there without errors.
+- *equation number(s) … were assigned to several rows*: a row of an `eqnarray`/`align` is unnumbered
+  through a macro the script does not know (`\nonumber`, `\notag` and macros defined as one of them, such as
+  `\def\nn{\nonumber}`, are recognised). Check those annotations.
+
+Without annotations the check still works; findings then refer to section titles, `\label` names or quoted
+text instead of printed numbers.
+
 ### 1. Candidates
 
 - **Review calls** (`prompts/review.txt`, the same prompt that was given to ChatGPT for the comparison):
