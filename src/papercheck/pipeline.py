@@ -24,6 +24,19 @@ from .agent import run_agent
 from .ollama import Ollama
 
 PROMPT_DIR = Path(__file__).resolve().parent / "prompts"
+# replaces {network} in the agent prompts, depending on agent.allow_network
+NETWORK_ON = """Internet access is available, for the literature only. Rules for the literature:
+- Look up cited works where a claim depends on them: resolve DOIs (https://doi.org/<doi>, follow redirects;
+  metadata from https://api.crossref.org/works/<doi>), search arXiv (http://export.arxiv.org/api/query?search_query=...).
+- Send only bibliographic data (DOIs, arXiv identifiers, titles, author names, journal, year). Never send text,
+  equations, numbers or results of the paper.
+- Quote the command and the relevant part of the answer as evidence. A failed lookup (network error, timeout,
+  ambiguous answer) proves nothing: the verdict is then unclear.
+- Specific numbers or results quoted from other papers count as checked only if the retrieved record shows them."""
+NETWORK_OFF = """There is no internet access; do not try to use it. Rules for the literature: judge statements about other
+papers only from the paper itself and from well-established textbook knowledge of the field. The existence,
+bibliographic data or specific results of cited works cannot be checked: such claims are unclear, unless the
+paper itself is inconsistent about them."""
 SEVERITY_ORDER = {"major": 0, "minor": 1, "typo": 2}
 STAGES = ("candidates", "merge", "refute", "report")
 
@@ -47,7 +60,8 @@ class Run:
     def prompt(self, name: str) -> str:
         custom = Path(self.cfg["prompts"]["dir"]).expanduser() if self.cfg["prompts"]["dir"] else None
         path = custom / f"{name}.txt" if custom and (custom / f"{name}.txt").exists() else PROMPT_DIR / f"{name}.txt"
-        return path.read_text(encoding="utf-8").replace("{python}", self.python)
+        network = NETWORK_ON if self.cfg["agent"]["allow_network"] else NETWORK_OFF
+        return path.read_text(encoding="utf-8").replace("{python}", self.python).replace("{network}", network)
 
     def unload(self):
         if self.cfg["ollama"]["unload_between_stages"]:
@@ -65,9 +79,8 @@ class Run:
         cdir = self.dir / "candidates"
         cdir.mkdir(exist_ok=True)
         tex = self.paper.read_text(encoding="latin-1")
-        user = (f"{self.prompt('review')}\n\nATTACHED FILE: {self.paper.name}\n"
-                f"(No file creation is available in this session: output the complete file content in one "
-                f"single Markdown code block, as the prompt says.)\n\n```latex\n{tex}\n```\n")
+        user = (f"{self.prompt('review')}\n\n{self.prompt('session_note')}\n"
+                f"ATTACHED FILE: {self.paper.name}\n\n```latex\n{tex}\n```\n")
         for c in self.cfg["candidates"]:
             name = c["model"].replace(":", "-").replace("/", "-")
             out = cdir / f"{name}.md"

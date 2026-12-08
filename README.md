@@ -1,7 +1,9 @@
 # paper-check-local
 
-Error check of astronomy papers in LaTeX with **local** language models: nothing of the paper leaves your
-machine. Meant for manuscripts that must stay confidential (drafts, papers under review).
+Error check of astronomy papers in LaTeX with **local** language models: the paper is processed only by
+models on your machine. Meant for manuscripts that must stay confidential (drafts, papers under review).
+By default, the agents may look up cited works on the internet (bibliographic data only); one setting
+switches all network access of the agents off (see [Security note](#security-note)).
 
 The tool reads the LaTeX source and reports suspected errors in equations, tables, numbers in the
 text, internal consistency, citations and novelty claims, each with location, quotation, evidence and a
@@ -31,6 +33,7 @@ the answer key are in this repository, so you can see the strengths and limits o
   through Ollama's Anthropic-compatible API. No Anthropic account is needed.
 - [uv](https://docs.astral.sh/uv/) (installs Python ≥ 3.11 and the packages the agents use: numpy, scipy,
   sympy, astropy).
+- For `agent.allow_network = false` (agents without any network): `bwrap` (bubblewrap) and `socat`.
 - A LaTeX installation (pdflatex/latex, dvipdfmx) to determine the printed equation/table numbers, and
   `pdftotext` (poppler) for `--verify`. Without LaTeX the tool still works, but findings cannot cite
   equation numbers.
@@ -123,8 +126,8 @@ you test**: run outside this repository, without internet access for the agents.
 
 ## What is not implemented
 
-- PDF input (only LaTeX), figure checks, access to literature databases (citations and novelty are judged
-  from the paper and the models' memory).
+- PDF input (only LaTeX), figure checks, reading cited papers in full or querying ADS (the agents can only
+  look up bibliographic records: DOI, Crossref, arXiv).
 - See [docs/pipeline.md](docs/pipeline.md#limits) for the measured weaknesses.
 
 ## Security note
@@ -132,6 +135,18 @@ you test**: run outside this repository, without internet access for the agents.
 The recompute and refutation agents run Claude Code with `bypassPermissions`: they can execute shell
 commands as your user. They are instructed to work in their own directory, but nothing enforces that. Use
 an account or container where this is acceptable.
+
+With the default `agent.allow_network = true`, the refutation agents may contact doi.org, Crossref, arXiv
+and similar services to check cited works; they are told to send only bibliographic data, which is an
+instruction, not a guarantee. For confidential manuscripts set
+
+```toml
+[agent]
+allow_network = false
+```
+
+Then every agent runs in a network namespace in which only the local Ollama server is reachable
+(bubblewrap; tested). Details: [docs/pipeline.md](docs/pipeline.md#confidentiality-and-safety).
 
 ## Author and AI-assistance disclosure
 

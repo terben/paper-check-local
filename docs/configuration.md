@@ -23,6 +23,7 @@ paper-check config --show -               # built-in defaults
 | `agent.python` | `""` | Python the agents use for their scripts; needs numpy, scipy, sympy, astropy. `""` = the interpreter paper-check runs with (the uv environment has these packages) |
 | `agent.timeout` | `1800` | seconds per agent run |
 | `agent.tools` | `"Bash,Read,Write,Edit,Glob,Grep"` | tools offered to the agents. Fewer tools make tool calls of local models more reliable |
+| `agent.allow_network` | `true` | the refutation agents may look up cited works on the internet (doi.org, Crossref, arXiv; they are told to send only bibliographic data). `false`: agents run in a network namespace without any network except the local Ollama (needs `bwrap` and `socat`); literature claims then end as "unclear". See [pipeline.md](pipeline.md#confidentiality-and-safety) |
 | `[[candidates]]` | see below | list of candidate models |
 | `recompute.enabled` | `true` | run the recompute agent as an additional candidate |
 | `recompute.model` | `"qwen3.6:35b-coding-128k"` | its model |

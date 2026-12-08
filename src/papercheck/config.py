@@ -27,6 +27,7 @@ DEFAULTS: dict = {
         "python": "",                 # interpreter the agents use for their scripts; "" = this interpreter
         "timeout": 1800,              # seconds per agent run
         "tools": "Bash,Read,Write,Edit,Glob,Grep",
+        "allow_network": True,        # agents may look up cited works (DOI, Crossref, arXiv); false = sandboxed, no network
     },
     "candidates": [
         {"model": "gpt-oss:120b-128k", "think": "high", "num_predict": 40000, "num_ctx": 0, "think_budget": 0},

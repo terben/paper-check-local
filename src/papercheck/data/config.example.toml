@@ -17,6 +17,8 @@ python = ""                        # Python for the agents' scripts (needs numpy
                                    # "" = the interpreter paper-check runs with
 timeout = 1800                     # seconds per agent run
 tools = "Bash,Read,Write,Edit,Glob,Grep"
+allow_network = true             # agents may look up cited works (doi.org, Crossref, arXiv: bibliographic
+                                   # data only); false = agents run without any network (needs bwrap, socat)
 
 # Candidate reviews: each model reads the whole paper in one call.
 #   think:        true | false | "low" | "medium" | "high" (gpt-oss levels)

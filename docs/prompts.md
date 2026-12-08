@@ -8,7 +8,12 @@ The pipeline uses four prompts. They are plain text files in
 | [`review.txt`](../src/papercheck/prompts/review.txt) | 1. Candidates | every candidate model, in one chat call, followed by the whole paper | referee-style error check of the whole paper: equations, tables, numbers in the text, internal consistency, citations, novelty, other errors; a fixed Markdown report with findings F1, F2, … |
 | [`recompute.txt`](../src/papercheck/prompts/recompute.txt) | 1. Candidates | the recompute agent (Claude Code + Ollama model, Python), working on `paper.tex` | find every number that can be recomputed from other information in the paper, recompute it with saved scripts, report disagreements beyond the quoted precision in `review.md` |
 | [`merge.txt`](../src/papercheck/prompts/merge.txt) | 2. Merge | the merge model, followed by all findings with IDs | group findings that describe the same underlying problem; JSON output |
+| [`session_note.txt`](../src/papercheck/prompts/session_note.txt) | 1. Candidates | appended to `review.txt` in every candidate call | tells the model that it has no internet, no code execution and no file creation in this session, that it must not claim lookups, and that cited works it does not know may be newer than its training data |
 | [`refute.txt`](../src/papercheck/prompts/refute.txt) | 3. Refutation | one agent per group, working on `paper.tex` and `candidate.md` | try to refute the suspicion, recompute the place in the paper independently, write one verdict per distinct claim to `verdict.md` |
+
+Why `session_note.txt`: without it, local models answered the questions of `review.txt` about web
+search and code execution with "yes" and invented lookups ("DOI not found on doi.org") to declare recent,
+existing papers non-existent.
 
 `review.txt` is the prompt that was also given to ChatGPT for the comparison in
 [testcases.md](testcases.md) (uploaded together with the prepared .tex file in the web interface); its wording
@@ -18,7 +23,8 @@ creation is available and by the paper in a ```` ```latex ```` block.
 The rules in `refute.txt` came from the measurements: judge every distinct claim separately; refute only
 with evidence (a quotation or a computation), otherwise "unclear"; recompute the questioned place yourself
 instead of checking the reviewer's arithmetic; values quoted from other papers cannot be checked without
-them ("unclear"). Without these rules the agent lost correct findings by inventing explanations and
+them unless looked up ("unclear"); never declare a cited work non-existent from memory; a script that only
+prints typed-in facts is no evidence. Without these rules the agent lost correct findings by inventing explanations and
 confirmed reviewers' wrong arguments.
 
 ## Adapting the prompts
@@ -38,7 +44,8 @@ dir = "~/my-prompts"
 ```
 
 Files missing in `prompts.dir` are taken from the package. The placeholder `{python}` is replaced by the agents' Python
-interpreter in every prompt.
+interpreter in every prompt, and `{network}` in `refute.txt` by the rules for internet use and literature
+claims, which depend on `agent.allow_network` (texts in `src/papercheck/pipeline.py`, `NETWORK_ON`/`NETWORK_OFF`).
 
 ### What you must keep (the code depends on it)
 
@@ -47,6 +54,7 @@ interpreter in every prompt.
 | `review.txt` | each finding starts with a heading `### F<n>` (findings are cut at these headings and at the next `#`/`##` heading); the whole review in one Markdown code block, or as the plain answer |
 | `recompute.txt` | the result is written to `review.md` in the agent's directory, with findings as `### F<n>`; the paper is `paper.tex` |
 | `merge.txt` | JSON `{"groups": [{"ids": [...], "title": "..."}]}` with the IDs as given (the code enforces the schema) |
+| `session_note.txt` | nothing; it may be empty |
 | `refute.txt` | input files `paper.tex` and `candidate.md`; output `verdict.md` with one block per claim, each starting with `# Verdict` and containing the lines `- Verdict: confirmed \| refuted \| unclear`, `- Severity: …` and `- Reason for verdict: …` (used for sorting and for the list of refuted candidates); the other fields are copied into the report as written |
 
 The input description (comments `% Eq. (n)` etc., bibliography included) matches what

@@ -112,15 +112,25 @@ candidate with the agent's reason. Each finding names the group (`refute/Gnn/`) 
 
 ## Confidentiality and safety
 
-- All model calls go to the configured Ollama server, which must be on this machine unless
+- **Model calls** go only to the configured Ollama server, which must be on this machine unless
   `ollama.allow_remote = true`. Claude Code is only the agent harness: its API calls are redirected to
-  Ollama (`ANTHROPIC_BASE_URL`), any Anthropic keys in the environment are removed for the agent
-  processes, and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` switches off telemetry, error reports and
-  update checks.
+  Ollama (`ANTHROPIC_BASE_URL`), any Anthropic keys in the environment are removed for the agent processes,
+  and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` switches off telemetry, error reports and update checks.
+- **Literature lookups** (default `agent.allow_network = true`): the refutation agents may look up cited
+  works on the internet: resolve DOIs at doi.org, read metadata from the Crossref API, search arXiv. The
+  prompt tells them to send only bibliographic data (DOIs, arXiv identifiers, titles, author names, journal,
+  year) and never text, equations, numbers or results of the paper. This is an instruction to a model, not
+  a technical guarantee; agents have also used other services (a search engine, a publisher's web page) for
+  the same purpose. The agent transcripts (`refute/Gnn.jsonl`) show every command.
+- **No network for the agents** (`agent.allow_network = false`): each agent runs in its own network
+  namespace (bubblewrap) in which the only reachable address is a bridge to the local Ollama server; all
+  other connections fail. Literature claims then end as "unclear". Requires `bwrap` and `socat`. Use this
+  for confidential manuscripts whose reference list or topic must not become visible to outside services.
+  (Claude Code's own Bash sandbox settings did not block network access in our tests, hence the namespace.)
 - The agents run with `--permission-mode bypassPermissions` and the tools Bash, Read, Write, Edit, Glob,
   Grep. They work in their own directory, but they can execute arbitrary shell commands as your user and
-  read everything your user can read. Run the tool under a user/account, container or machine where that
-  is acceptable.
+  read and write everything your user can. Run the tool under a user/account, container or machine where
+  that is acceptable.
 - Claude Code loads every `CLAUDE.md` in the working directory and its parents into the agent's context.
   `paper-check run` refuses to run below such a file unless `--allow-claude-md` is given.
 - Prompts contain no examples from the test cases.
@@ -130,8 +140,9 @@ candidate with the agent's reason. Each finding names the group (`refute/Gnn/`) 
 - LaTeX input only. For PDF-only papers a transcription step (page images → LaTeX with a vision model)
   would be needed; it is not part of this tool.
 - Figures are not checked.
-- Literature: no database or internet access; citations and novelty claims are judged from the paper and
-  the models' memory.
+- Literature: the candidate models judge citations and novelty from memory (no internet), which fails for
+  works newer than their training data; the refutation agents can look up bibliographic records (DOI,
+  Crossref, arXiv), but not read the cited papers in full or query ADS.
 - Results vary between runs (different findings from the same model, flipping refutation verdicts).
 - Local models make arithmetic and reasoning mistakes, also in the "confirmed" findings. The report is a
   list of suspicions with evidence, to be checked by a human.

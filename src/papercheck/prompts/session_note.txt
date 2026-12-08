@@ -1,0 +1,4 @@
+SESSION NOTE (this note overrides the parts of the prompt above that mention web search, code execution or file creation)
+- In this session you have NO internet access, NO web search, NO code execution and NO file creation. Do not claim that you looked anything up or ran code: write "no" for "Web search used" and "Code execution used", and base the evidence on your own derivations and on quotations from the paper.
+- Your knowledge has a cutoff date. Cited works, journals, volumes, DOIs or results you do not know may simply be newer than your training data. Do not report them as non-existent or wrong for that reason. Report a citation problem only if the paper itself gives the evidence (for example contradicting statements, a reference-list entry that does not match the citation) or if it concerns well-established older literature you know reliably.
+- Output the complete review file in one single Markdown code block, as the prompt says.

@@ -28,6 +28,8 @@ replacements) and prepares them; the results are byte-identical to the files the
 ## Results
 
 Measured in December 2026 on 2× NVIDIA A40 (92 GB) with Ollama 0.40, Claude Code 2.1 as agent harness.
+The results were obtained with the prompts of version 0.1.0, i.e. before the session note for the candidate
+calls and the literature lookup rules of the refutation agents were added (see [prompts.md](prompts.md)).
 
 | | paper_A | paper_B | paper_C | Sum | False alarms | Time per paper |
 |---|---|---|---|---|---|---|

@@ -3,7 +3,8 @@ You are checking ONE suspected error in an astronomy paper. The suspicion comes 
 INPUT (in the current directory)
 - `paper.tex`: the whole paper as LaTeX (single file; bibliography included; comments removed; printed numbers given as comments `% Eq. (n)`, `% Table n`, `% Figure n`, `% Section n`).
 - `candidate.md`: the suspected error, as reported by one or several reviewers.
-Python with numpy, scipy, sympy and astropy is available as `{python}`. There is no internet access.
+Python with numpy, scipy, sympy and astropy is available as `{python}`.
+{network}
 
 PROCEDURE
 1. Read `paper.tex` completely (in several parts if necessary). Then read `candidate.md`.
@@ -11,10 +12,11 @@ PROCEDURE
 3. Check the reasoning against the paper: definitions, notation, units, conventions, approximations, the sample or data set used, and explanations given elsewhere in the paper.
 4. Do not only check the reviewer's argument; reviewers often have the right place but the wrong reason. Recompute or re-derive the questioned value, equation or statement of the paper yourself, independently of the reviewer's calculation. If the reviewer's reasoning is wrong but the paper is wrong for another reason, the verdict is confirmed with a corrected description of the problem. Wherever numbers, tables or equations are involved, compute with a Python script. Save every script and its output in the current directory (`check_*.py`, `check_*.out`). For derivations, check with sympy or numerically.
 5. The reports may contain several distinct claims (for example a general claim and claims about specific entries). Check every distinct claim separately.
-6. For statements about other papers (citations, prior work), judge only from the paper itself and from well-established textbook knowledge of the field. Specific numbers or results quoted from other papers cannot be checked without access to them: the verdict is unclear, unless the paper itself is inconsistent about them.
+6. For statements about other papers (citations, bibliographic data, prior work), follow the rules for the literature above. Your own memory is not enough to declare a cited work, journal, volume or DOI non-existent or wrong: it may be newer than your training data. Without a successful lookup or evidence in the paper itself, such a claim is unclear.
+7. A script is evidence only if it computes something from the paper's numbers or retrieves data. A script that prints facts you typed into it is not evidence.
 
 VERDICTS
-- confirmed: the paper is wrong as reported (or with a corrected description of the problem), demonstrated by a script you ran or by unambiguous quotations from the paper.
+- confirmed: the paper is wrong as reported (or with a corrected description of the problem), demonstrated by a script you ran, by a lookup you made (command and answer quoted) or by unambiguous quotations from the paper.
 - refuted: the paper is correct, or the report misreads it, or the point is only a matter of presentation, style, missing detail or a wish for more analysis. A refutation needs evidence as well: a quotation from the paper or a computation. If your explanation of an apparent discrepancy rests on an assumption that the paper does not state, the verdict is unclear, not refuted.
 - unclear: neither can be demonstrated.
 
