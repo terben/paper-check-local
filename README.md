@@ -8,7 +8,9 @@ text, internal consistency, citations and novelty claims, each with location, qu
 proposed correction, in a referee-style Markdown report. Several local models (served by
 [Ollama](https://ollama.com)) review the whole paper; an agent recomputes tables and numbers with Python;
 the findings are merged, and each one is then checked by an agent that tries to refute it with
-computations. Only what survives is reported as confirmed.
+computations. Only what survives is reported as confirmed. The instructions the models get are four plain
+text prompts in [`src/papercheck/prompts/`](src/papercheck/prompts/) that you can replace with your own
+([docs/prompts.md](docs/prompts.md)).
 
 **How good is it?** On four public test papers with 24 planted errors it confirms 18, against 22 for
 ChatGPT 6.2 with the same prompt, with a few false or debatable findings per paper. All runs, reports and
@@ -105,6 +107,7 @@ transcript. See [docs/pipeline.md](docs/pipeline.md#run-directory).
 
 - [docs/pipeline.md](docs/pipeline.md): what each stage does and why, confidentiality and safety, limits
 - [docs/configuration.md](docs/configuration.md): all settings, choice of models
+- [docs/prompts.md](docs/prompts.md): the four prompts the models get, and how to adapt them to your needs
 - [docs/testcases.md](docs/testcases.md): the test papers, the answer key, measured results against ChatGPT
 
 ## Test cases

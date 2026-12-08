@@ -31,6 +31,11 @@ Measured on the test cases (see [testcases.md](testcases.md)):
 - Control by **Python, not by the model**: local models plan badly over long tasks, so every stage is a
   short, separate task. All intermediate results are files, and an interrupted run resumes.
 
+## Prompts
+
+The four prompts are listed and explained in [prompts.md](prompts.md), together with advice on adapting
+them (`prompts.dir` in the configuration).
+
 ## Stages in detail
 
 ### 0. Preparation (`paper-check prepare`)

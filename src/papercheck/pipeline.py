@@ -45,9 +45,8 @@ class Run:
             f.write(line + "\n")
 
     def prompt(self, name: str) -> str:
-        custom = self.cfg["prompts"]["dir"]
-        path = Path(custom) / f"{name}.txt" if custom and (Path(custom) / f"{name}.txt").exists() \
-            else PROMPT_DIR / f"{name}.txt"
+        custom = Path(self.cfg["prompts"]["dir"]).expanduser() if self.cfg["prompts"]["dir"] else None
+        path = custom / f"{name}.txt" if custom and (custom / f"{name}.txt").exists() else PROMPT_DIR / f"{name}.txt"
         return path.read_text(encoding="utf-8").replace("{python}", self.python)
 
     def unload(self):

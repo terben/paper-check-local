@@ -32,7 +32,7 @@ paper-check config --show -               # built-in defaults
 | `refute.model` | `"qwen3.6:35b-coding-128k"` | refutation agent model |
 | `refute.runs` | `1` | independent refutation runs per group; with > 1 a claim is confirmed only if all runs confirm |
 | `refute.max_groups` | `0` | refute only the first N groups (0 = all); for quick tests |
-| `prompts.dir` | `""` | directory with your own `review.txt`, `recompute.txt`, `merge.txt`, `refute.txt` (any subset; `{python}` is replaced by the agents' Python) |
+| `prompts.dir` | `""` | directory with your own `review.txt`, `recompute.txt`, `merge.txt`, `refute.txt` (any subset; `{python}` is replaced by the agents' Python); see [prompts.md](prompts.md) |
 
 Each `[[candidates]]` entry:
 
