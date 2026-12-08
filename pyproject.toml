@@ -1,0 +1,22 @@
+[project]
+name = "paper-check-local"
+version = "0.1.0"
+description = "Error check of (astronomy) papers in LaTeX with local LLMs via Ollama: candidates, merging, refutation by a tool-using agent, report"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Thomas Erben" }]
+requires-python = ">=3.11"
+# numpy/scipy/sympy/astropy are not used by the pipeline itself: the refutation and recompute agents
+# write and run Python scripts with them (agent.python defaults to this environment's interpreter).
+dependencies = ["numpy", "scipy", "sympy", "astropy"]
+
+[project.scripts]
+paper-check = "papercheck.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/papercheck"]

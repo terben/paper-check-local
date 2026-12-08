@@ -1,0 +1,187 @@
+{
+ "note": "Text replacements that plant the test errors into the arXiv sources (see docs/testcases.md). Each 'old' string occurs exactly once in the original file.",
+ "replacements": [
+  {
+   "id": "A1",
+   "arxiv": "1204.4293",
+   "file": "ms.tex",
+   "old": "\\left(\\frac{1}{\\ell+2}-\\frac{\\vartheta^2}{\\theta^2}\\right)",
+   "new": "\\left(\\frac{1}{\\ell+1}-\\frac{\\vartheta^2}{\\theta^2}\\right)"
+  },
+  {
+   "id": "A2",
+   "arxiv": "1204.4293",
+   "file": "ms.tex",
+   "old": "shows a peak at $\\vartheta = \\sqrt{2}\\theta$",
+   "new": "shows a peak at $\\vartheta = 2\\theta$"
+  },
+  {
+   "id": "A3",
+   "arxiv": "1204.4293",
+   "file": "ms.tex",
+   "old": "which is a scale-up of $\\sim 30$ in area",
+   "new": "which is a scale-up of $\\sim 60$ in area"
+  },
+  {
+   "id": "A4",
+   "arxiv": "1204.4293",
+   "file": "ms.tex",
+   "old": "for aperture radii in the range $2$ to $64$ pixels",
+   "new": "for aperture radii in the range $2$ to $128$ pixels"
+  },
+  {
+   "id": "A5",
+   "arxiv": "1204.4293",
+   "file": "ms.tex",
+   "old": "(taking $\\ell = 3$, labelled S98)",
+   "new": "(taking $\\ell = 2$, labelled S98)"
+  },
+  {
+   "id": "A6",
+   "arxiv": "1204.4293",
+   "file": "ms.tex",
+   "old": "$Q(|\\bx|)$ is a second radially-symmetric function, related to $U(|\\bx|)$ by:",
+   "new": "$Q(|\\bx|)$ is a second radially-symmetric function which, as we derive here for the first time, is related to $U(|\\bx|)$ by:"
+  },
+  {
+   "id": "A7",
+   "arxiv": "1204.4293",
+   "file": "ms.tex",
+   "old": "\\varphi(x)=\\frac{1}{12}(|x-2|^3",
+   "new": "\\varphi(x)=\\frac{1}{6}(|x-2|^3"
+  },
+  {
+   "id": "A8",
+   "arxiv": "1204.4293",
+   "file": "ms.tex",
+   "old": "\\citet{S96} showed that optimal signal to noise will be achieved",
+   "new": "\\citet{Zhang03} showed that optimal signal to noise will be achieved"
+  },
+  {
+   "id": "B1",
+   "arxiv": "1504.03187",
+   "file": "CompSim.tex",
+   "old": "so that $\\mu\\approx 0.59$",
+   "new": "so that $\\mu\\approx 0.63$"
+  },
+  {
+   "id": "B2a",
+   "arxiv": "1504.03187",
+   "file": "CompSim.tex",
+   "old": "DM particles have a mass of $1.171\\times10^{11}\\ h^{-1}\\ \\text{M}_\\odot$",
+   "new": "DM particles have a mass of $1.371\\times10^{11}\\ h^{-1}\\ \\text{M}_\\odot$"
+  },
+  {
+   "id": "B2b",
+   "arxiv": "1504.03187",
+   "file": "CompSim.tex",
+   "old": "Mass of DM particles ($h^{-1}\\ \\text{M}_\\odot$)  & $m_\\rmn{dm}$       & $1.171\\times10^{11}$",
+   "new": "Mass of DM particles ($h^{-1}\\ \\text{M}_\\odot$)  & $m_\\rmn{dm}$       & $1.371\\times10^{11}$"
+  },
+  {
+   "id": "B3a",
+   "arxiv": "1504.03187",
+   "file": "CompSim.tex",
+   "old": "while for 95 per cent confidence, $t=5.991$",
+   "new": "while for 95 per cent confidence, $t=4.605$"
+  },
+  {
+   "id": "B3b",
+   "arxiv": "1504.03187",
+   "file": "CompSim.tex",
+   "old": "$C=C_\\rmn{min}+5.991$",
+   "new": "$C=C_\\rmn{min}+4.605$"
+  },
+  {
+   "id": "B4",
+   "arxiv": "1504.03187",
+   "file": "CompSim.tex",
+   "old": "P_\\Phi(k)=\\frac{9}{4}\\frac{\\Omega_\\rmn{m}^2}{a^2}",
+   "new": "P_\\Phi(k)=\\frac{3}{2}\\frac{\\Omega_\\rmn{m}^2}{a^2}"
+  },
+  {
+   "id": "B5",
+   "arxiv": "1504.03187",
+   "file": "CompSim.tex",
+   "old": "0.21~keV largest for $z=0$",
+   "new": "0.31~keV largest for $z=0$"
+  },
+  {
+   "id": "B6",
+   "arxiv": "1504.03187",
+   "file": "CompSim.tex",
+   "old": "1.50557   & 3.051       & 0.9565",
+   "new": "1.50557   & 3.051       & 0.9265"
+  },
+  {
+   "id": "B7",
+   "arxiv": "1504.03187",
+   "file": "CompSim.tex",
+   "old": "Based on the statistics of Gaussian random fields \\citep{Bardeen1986}",
+   "new": "Based on the statistics of Gaussian random fields \\citep{Lacey1993}"
+  },
+  {
+   "id": "B8",
+   "arxiv": "1504.03187",
+   "file": "CompSim.tex",
+   "old": "\\citep{Lacey1993}, where $S_1\\equiv\\sigma^2(M)$",
+   "new": "which we derive here for the first time, where $S_1\\equiv\\sigma^2(M)$"
+  },
+  {
+   "id": "C1",
+   "arxiv": "1109.1743",
+   "file": "17498.tex",
+   "old": "0.5383 & 6.34 & 513.76 &  565.42",
+   "new": "0.5383 & 6.34 & 513.76 &  665.42"
+  },
+  {
+   "id": "C2",
+   "arxiv": "1109.1743",
+   "file": "17498.tex",
+   "old": "090256 & 1167.06 & 156.57 & 48.71",
+   "new": "090256 & 1167.06 & 156.57 & 38.71"
+  },
+  {
+   "id": "C3",
+   "arxiv": "1109.1743",
+   "file": "17498.tex",
+   "old": "0.4576 & 5.81",
+   "new": "0.4576 & 5.18"
+  },
+  {
+   "id": "C4",
+   "arxiv": "1109.1743",
+   "file": "17498.tex",
+   "old": "\\frac{h(z)^{-7/3}\\ L_{bol}}{1.38\\times10^{44}",
+   "new": "\\frac{h(z)^{-1}\\ L_{bol}}{1.38\\times10^{44}"
+  },
+  {
+   "id": "C5",
+   "arxiv": "1109.1743",
+   "file": "17498.tex",
+   "old": "among which 139 objects are new X-ray discoveries",
+   "new": "among which 149 objects are new X-ray discoveries"
+  },
+  {
+   "id": "C6",
+   "arxiv": "1109.1743",
+   "file": "17498.tex",
+   "old": "WHL     & 39,688  & 0.05 - 0.6 &  DR6      &  150  & 72 \\\\",
+   "new": "WHL     & 39,688  & 0.05 - 0.6 &  DR6      &  150  & 82 \\\\"
+  },
+  {
+   "id": "C7",
+   "arxiv": "1109.1743",
+   "file": "17498.tex",
+   "old": "(3.63 $\\pm$ 0.27)",
+   "new": "(4.23 $\\pm$ 0.27)"
+  },
+  {
+   "id": "C8",
+   "arxiv": "1109.1743",
+   "file": "17498.tex",
+   "old": "\\citep[][]{Sunyaev72,Sunyaev80}",
+   "new": "\\citep[][]{Voges99}"
+  }
+ ]
+}

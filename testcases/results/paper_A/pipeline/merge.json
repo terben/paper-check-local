@@ -1,0 +1,302 @@
+{
+ "n_runs": 4,
+ "runs": [
+  "gemma4-31b-128k",
+  "gpt-oss-120b-128k",
+  "qwen3.6-35b-coding-128k",
+  "recompute"
+ ],
+ "findings": {
+  "R1-F1": {
+   "run": "gemma4-31b-128k",
+   "text": "### F1\n- Location: Section 4.2, Eq. (12), (13) and Eq. (14), (15)\n- Category: other\n- Severity: major (affects results and conclusions)\n- Confidence: high\n- Quote: `In this algorithm, the wavelet $\\psi(x,y)$ is separable and can be defined by: $\\psi(\\frac{x}{2},\\frac{y}{2}) = 4[\\varphi(x,y) - \\frac{1}{4}\\varphi(\\frac{x}{2},\\frac{y}{2})]$, where $\\varphi(x,y) = \\varphi(x)\\varphi(y)$... Evaluation of equation \\eqref{eq:splinewl} yields the following aperture mass filters: $U(\\eta) = \\dots$ [Eq. 14] and $Q(\\eta) = \\dots$ [Eq. 15]`\n- Problem: Logical contradiction. The author defines the starlet wavelet as a **separable** filter ($\\psi(x,y) = \\psi(x)\\psi(y)$) in Eq. (12) and (13). However, they then provide radial profiles $U(\\eta)$ and $Q(\\eta)$ in Eq. (14) and (15). A separable filter is not radially symmetric; therefore, it cannot be described by a single-variable radial function $U(\\eta)$. \n- Evidence: For a separable filter, the value at a distance $r$ from the origin depends on the angle $\\phi$. For example, $\\psi(r, 0) = \\psi(r)\\psi(0)$, while $\\psi(r/\\sqrt{2}, r/\\sqrt{2}) = \\psi(r/\\sqrt{2})\\psi(r/\\sqrt{2})$. These two values are generally different. If the filter is not radially symmetric, it is not an \"aperture mass filter\" by the definition provided in Eq. (1), and the claim that the starlet transform is \"formally identical\" to the aperture mass statistic is false for the separable starlet.\n- Correction: The authors must either use a radially symmetric wavelet (not the separable IUWT) or acknowledge that the Starlet transform is an approximation of the $\\map$ statistic and not formally identical to it."
+  },
+  "R1-F2": {
+   "run": "gemma4-31b-128k",
+   "text": "### F2\n- Location: Section 4.1, Eq. (10)\n- Category: equation\n- Severity: major (affects results or conclusions)\n- Confidence: high\n- Quote: `U(\\vartheta) = \\frac{(\\ell+2)^2}{\\pi\\theta^2} \\left(1-\\frac{\\vartheta^2}{\\theta^2}\\right)^\\ell\\left(\\frac{1}{\\ell+1}-\\frac{\\vartheta^2}{\\theta^2}\\right)\\ \\mathcal{H}(\\theta-\\vartheta)`\n- Problem: The filter $U(\\vartheta)$ as written is not compensated, which violates the fundamental requirement for aperture mass filters stated in Eq. (4).\n- Evidence: The compensation condition (Eq. 4) requires $\\int_0^\\theta \\vartheta U(\\vartheta) d\\vartheta = 0$. \nLet $x = \\vartheta^2/\\theta^2$. The integral becomes $\\frac{\\theta^2}{2} \\int_0^1 \\frac{(\\ell+2)^2}{\\pi\\theta^2} (1-x)^\\ell (\\frac{1}{\\ell+1} - x) dx$.\nCalculating the integral: $\\int_0^1 (1-x)^\\ell \\frac{1}{\\ell+1} dx - \\int_0^1 x(1-x)^\\ell dx = \\frac{1}{(\\ell+1)^2} - \\frac{1}{(\\ell+1)(\\ell+2)} = \\frac{1}{(\\ell+1)^2(\\ell+2)} \\neq 0$.\nFor the integral to be zero, the term $\\frac{1}{\\ell+1}$ must be $\\frac{1}{\\ell+2}$.\nChecking with $\\frac{1}{\\ell+2}$: $\\int_0^1 (1-x)^\\ell \\frac{1}{\\ell+2} dx - \\int_0^1 x(1-x)^\\ell dx = \\frac{1}{(\\ell+2)(\\ell+1)} - \\frac{1}{(\\ell+1)(\\ell+2)} = 0$.\n- Correction: Replace $\\frac{1}{\\ell+1}$ with $\\frac{1}{\\ell+2}$ in the expression for $U(\\vartheta)$."
+  },
+  "R1-F3": {
+   "run": "gemma4-31b-128k",
+   "text": "### F3\n- Location: Section 2.1, Eq. (3)\n- Category: equation\n- Severity: major (affects results or conclusions)\n- Confidence: high\n- Quote: `Q(\\vartheta) \\equiv \\frac{2}{\\vartheta^2}\\int_0^\\vartheta \\vartheta^\\prime U(\\vartheta^\\prime) d\\vartheta^\\prime - U(\\vartheta)`\n- Problem: The author claims to derive this relation \"for the first time\" as a general property of $\\map$, but this equation is not a general identity for the $\\map$ statistic. It only holds for a specific subset of filters (e.g., the Mexican Hat).\n- Evidence: In the standard $\\map$ formalism (e.g., Schneider 1996), $Q$ and $U$ are related by $Q(\\vartheta) = \\int_\\vartheta^\\theta \\frac{U(\\vartheta')}{\\vartheta'} d\\vartheta'$. \nLet's test Eq. (3) with the S98 polynomial filter (Eq. 10, corrected for compensation where $\\ell=2$ and $A=1/4$).\nS98 $U$ (corrected): $U(x) \\propto (1-x)^2(1/4-x)$.\nThe integral $\\frac{2}{\\vartheta^2} \\int_0^\\vartheta \\vartheta' U(\\vartheta') d\\vartheta' = \\frac{1}{x} \\int_0^x (1-u)^2(1/4-u) du = \\frac{1}{x} [ \\frac{1}{4}x - \\frac{3}{4}x^2 + \\frac{3}{4}x^3 - \\frac{1}{4}x^4 ] = 1/4 - 3/4x + 3/4x^2 - 1/4x^3$.\nAdding $U(x)$ to this: $(1/4 - 3/4x + 3/4x^2 - 1/4x^3) + (1-2x+x^2)(1/4-x) = (1/4 - 3/4x + 3/4x^2 - 1/4x^3) + (1/4 - x - 1/2x + 2x^2 + 1/4x^2 - x^3) = 1/2 - 2x + 11/4x^2 - 5/4x^3$.\nHowever, the corresponding $Q$ for S98 is $Q(x) \\propto x(1-x)^2 = x - 2x^2 + x^3$.\nThe two results are not equal. Thus, Eq. (3) is not a general relation.\n- Correction: Remove the claim that this is a general derivation for the $\\map$ statistic; it is only applicable to specific filter shapes."
+  },
+  "R1-F4": {
+   "run": "gemma4-31b-128k",
+   "text": "### F4\n- Location: Section 4.3 and Figure 1 caption\n- Category: consistency\n- Severity: typo\n- Confidence: high\n- Quote: `The label S98 corresponds to the filters in to equation \\eqref{eq:sch} taking $\\ell = 3$` (Section 4.3) vs `Schneider et al. (1998) (taking $\\ell = 2$, labelled S98)` (Figure 1 caption).\n- Problem: Inconsistent value of the polynomial order $\\ell$ for the S98 filter.\n- Evidence: Direct comparison between text in Section 4.3 and the caption of Figure 1.\n- Correction: Ensure $\\ell$ is consistent across the text and figures."
+  },
+  "R2-F1": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F1 – Incorrect aperture‑mass filter formula (Eq. 10)\n- **Location:** Eq. (10) – the polynomial filter of Schneider et al. (1998)  \n- **Category:** equation  \n- **Severity:** major (affects all subsequent quantitative comparisons of filter performance)  \n- **Confidence:** high  \n- **Quote:** \n  ```latex\n  \\begin{eqnarray}\n  U(\\vartheta) &=& \\frac{(\\ell+2)^2}{\\pi\\theta^2}\n    \\left(1-\\frac{\\vartheta^2}{\\theta^2}\\right)^\\ell\\left(\\frac{1}{\\ell+1}-\\frac{\\vartheta^2}{\\theta^2}\\right)\\,\n    \\mathcal{H}(\\theta-\\vartheta),\\nonumber\\\\\n  Q(\\vartheta) &=& \\frac{(1+\\ell)(2+\\ell)}{\\pi\\theta^2}\\frac{\\vartheta^2}{\\theta^2}\n    \\left(1-\\frac{\\vartheta^2}{\\theta^2}\\right)^\\ell\\mathcal{H}(\\theta-\\vartheta)\\ ,\n  \\label{eq:sch} % Eq. (10)\n  \\end{eqnarray}\n  ```\n- **Problem:** The expression for \\(U(\\vartheta)\\) contains an extra factor \\((\\ell+2)\\) and an incorrect bracket. The correct compensated filter, which satisfies the relation (3) and the compensation condition \\(\\int_0^{\\theta}\\vartheta U(\\vartheta)d\\vartheta=0\\), is  \n  \\[\n  U(\\vartheta)=\\frac{\\ell+2}{\\pi\\theta^{2}}\\left(1-\\frac{\\vartheta^{2}}{\\theta^{2}}\\right)^{\\ell}\n  \\left[\\frac{\\ell+2}{\\ell+1}-\\frac{\\vartheta^{2}}{\\theta^{2}}\\right]\\,\n  \\mathcal{H}(\\theta-\\vartheta)\\, .\n  \\]\n  The manuscript’s version (with \\((\\ell+2)^{2}\\) and \\(\\frac{1}{\\ell+1}-\\frac{\\vartheta^{2}}{\\theta^{2}}\\)) does **not** satisfy the compensation condition. A quick symbolic integration (Python) gives  \n\n  ```python\n  import sympy as sp\n  l = sp.symbols('l', positive=True)\n  x = sp.symbols('x')\n  U = (l+2)**2/sp.pi * (1-x**2)**l * (1/(l+1)-x**2)\n  integral = sp.integrate(x*U, (x,0,1))\n  sp.simplify(integral)\n  ```  \n\n  which returns a non‑zero constant \\(\\frac{1}{2\\pi(\\ell+1)^{2}}\\) instead of zero. Hence the filter is not compensated, contradicting the text and the intended use of the aperture‑mass statistic.  \n\n- **Correction:** Replace the first line of Eq. (10) by the expression given above (with a single factor \\(\\ell+2\\) and the bracket \\(\\frac{\\ell+2}{\\ell+1}-\\frac{\\vartheta^{2}}{\\theta^{2}}\\)). All subsequent plots that use the “S98” filter must be regenerated with the corrected formula."
+  },
+  "R2-F2": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F2 – Missing scaling argument in the definition of the filter power spectrum (Eqs. 5‑6)\n- **Location:** Eq. (5) and Eq. (6) – variance of \\(\\map\\) and definition of \\(W(k\\theta)\\)  \n- **Category:** equation  \n- **Severity:** minor (affects only the formal notation; the numerical implementation is likely correct)  \n- **Confidence:** high  \n- **Quote:** \n  ```latex\n  \\left\\langle\\map^2\\right\\rangle(\\theta) = \\frac{1}{2\\pi}\\int d^2\\boldsymbol{k}P(k)W(k\\theta)\\ ,\n  \\label{eq:varmap} % Eq. (5)\n  ...\n  W(k\\theta) = [\\tilde{U}(k)]^2 % Eq. (6)\n  ```\n- **Problem:** By definition the Fourier transform of the filter depends on the *scaled* wavenumber \\(k\\theta\\). The correct relation is  \n  \\[\n  W(k\\theta)=\\bigl|\\tilde{U}(k\\theta)\\bigr|^{2},\n  \\]\n  i.e. the argument of \\(\\tilde{U}\\) must be \\(k\\theta\\). The manuscript omits the \\(\\theta\\) inside the brackets, which is a typographical error.  \n- **Correction:** Amend Eq. (6) to  \n  ```latex\n  W(k\\theta) = \\bigl|\\tilde{U}(k\\theta)\\bigr|^{2}\n  ```"
+  },
+  "R2-F3": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F3 – Incorrect claim of novelty for the relation between \\(U\\) and \\(Q\\) (Eq. 3)\n- **Location:** Eq. (3) and the accompanying text (“derived here for the first time”)  \n- **Category:** citation / prior work  \n- **Severity:** minor (does not affect results)  \n- **Confidence:** high  \n- **Quote:** \n  ```latex\n  where $\\gamma_t(\\bx)$ is the tangential component of the shear at position $\\bx$ relative to the centre of the aperture, $Q(|\\bx|)$ is a second radially-symmetric function which, as we derive here for the first time, is related to $U(|\\bx|)$ by:\n  \\begin{equation}\n  Q(\\vartheta) \\equiv \\frac{2}{\\vartheta^2}\\int_0^\\vartheta \\vartheta^\\prime U(\\vartheta^\\prime) d\\vartheta^\\prime - U(\\vartheta)\\ ,\n  \\label{eq:QU} % Eq. (3)\n  \\end{equation}\n  ```\n- **Problem:** The relation between \\(U\\) and \\(Q\\) is a standard result originally derived in Schneider 1996 (see e.g. Schneider 1996, Eq. 4). Claiming it as a novel derivation is inaccurate.  \n- **Correction:** Replace “as we derive here for the first time” with “as shown in Schneider 1996”."
+  },
+  "R2-F4": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F4 – Inconsistent polynomial order \\(\\ell\\) used for the S98 filter\n- **Location:** Section 4.3 (Figure 1 caption) and the text just above it  \n- **Category:** consistency  \n- **Severity:** minor  \n- **Confidence:** high  \n- **Quote:**  \n  - In the caption of Fig. 1: “The filters considered are those of Schneider et al. (1998) (taking \\(\\ell = 2\\), labelled S98)”.  \n  - In the main text (Sec. 4.3): “The label **S98** corresponds to the filters in equation (10) taking \\(\\ell = 3\\)”.  \n- **Problem:** The same filter is described with two different values of \\(\\ell\\). This inconsistency makes the comparison with the starlet and JBJ04 filters ambiguous.  \n- **Correction:** Choose a single value of \\(\\ell\\) (commonly \\(\\ell=2\\) in the literature) and use it consistently throughout the text, figure caption, and any code that generated the plots. Update the caption and the sentence accordingly."
+  },
+  "R2-F5": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F5 – Mismatch between the aperture‑radius range quoted in the abstract and that actually tested\n- **Location:** Abstract (first paragraph) and Section 5 (timing results)  \n- **Category:** consistency  \n- **Severity:** minor  \n- **Confidence:** high  \n- **Quote:**  \n  - Abstract: “demonstrating speed‑up factors of ∼ 5 – 1200 for aperture radii in the range \\(2\\) to \\(128\\) pixels on an image of \\(1024\\times1024\\) pixels.”  \n  - Section 5.1: “We consider aperture scales \\(\\theta=[2,4,8,16,32,64]\\) … the wavelet transform is ∼ 1200 × faster than the aperture‑mass algorithm at \\(\\theta=64\\) pixels.”  \n- **Problem:** The abstract mentions radii up to 128 pixels, but the timing experiments stop at 64 pixels. The stated speed‑up factor of 1200 corresponds to θ = 64 pixels, not 128 pixels.  \n- **Correction:** Either extend the timing tests to θ = 128 pixels and update the reported factor, or modify the abstract to state the tested range (2–64 pixels)."
+  },
+  "R2-F6": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F6 – Ambiguous statement about the relative speed‑up at the smallest scale\n- **Location:** Section 5.1, two consecutive sentences  \n- **Category:** consistency / clarity  \n- **Severity:** minor  \n- **Confidence:** high  \n- **Quote:**  \n  - “Even at the smallest aperture radius, the wavelet transform is ∼ 5 × faster than the aperture‑mass algorithm.”  \n  - “The wavelet transform for a given value of \\(J\\) simultaneously computes the wavelet transform at all scales … whilst the aperture‑mass algorithm computes the transform at a single scale \\(\\theta\\). … the computational time for the wavelet transform for \\(J=7\\) wavelet scales is still a factor of ∼ 2 × less than the computational time for the aperture‑mass algorithm at \\(\\theta=2\\) pixels.”  \n- **Problem:** The two statements appear contradictory: the first suggests a 5× speed‑up at \\(\\theta=2\\) pixels, while the second suggests only a 2× speed‑up when the wavelet transform includes all 7 scales. This may confuse readers about what is being compared.  \n- **Correction:** Clarify that the 5× figure refers to a *single‑scale* wavelet transform (i.e. computing only the \\(j=1\\) band), whereas the 2× figure refers to the *full* wavelet decomposition (all \\(J=7\\) bands). A short explanatory sentence should be added."
+  },
+  "R2-F7": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F7 – Missing explicit shift in the definition of the aperture‑mass convolution\n- **Location:** Eq. (1) and Eq. (2)  \n- **Category:** equation  \n- **Severity:** minor  \n- **Confidence:** medium (common shorthand in the literature)  \n- **Quote:**  \n  ```latex\n  \\map(\\bt) = \\int d^2\\boldsymbol{\\vartheta}\\ \\kappa(\\boldsymbol{\\vartheta}) U(|\\boldsymbol{\\vartheta}|)\\ .\n  \\label{eq:mapdef} % Eq. (1)\n  ...\n  \\map(\\bt) = \\int d^2\\boldsymbol{\\vartheta}\\ \\gamma_t(\\bx) Q(|\\bx|)\\ ,\n  \\label{eq:shearmap} % Eq. (2)\n  ```  \n- **Problem:** The convolution should involve the distance to the centre \\(\\bt\\): \\(U(|\\boldsymbol{\\vartheta}-\\bt|)\\) and similarly \\(Q(|\\bx-\\bt|)\\). The omission is a notational shortcut but could be misinterpreted.  \n- **Correction:** Add the shift explicitly, e.g. replace \\(U(|\\boldsymbol{\\vartheta}|)\\) by \\(U(|\\boldsymbol{\\vartheta}-\\bt|)\\) (and analogously for \\(Q\\))."
+  },
+  "R2-F8": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F8 – Potential sign error in the starlet wavelet definition (Eq. 12)\n- **Location:** Eq. (12)  \n- **Category:** equation  \n- **Severity:** minor (does not affect the main conclusions because the implemented code follows the standard definition)  \n- **Confidence:** medium  \n- **Quote:** \n  ```latex\n  \\psi\\left(\\frac{x}{2},\\frac{y}{2}\\right) = 4\\left[\\varphi(x,y) - \\frac{1}{4}\\varphi\\left(\\frac{x}{2},\\frac{y}{2}\\right)\\right]\\ ,\n  \\label{eq:splinewl} % Eq. (12)\n  ```  \n- **Problem:** The standard isotropic undecimated wavelet (starlet) is defined as  \n  \\[\n  \\psi(x,y)=\\varphi(x,y)-\\frac{1}{4}\\,\\varphi\\!\\left(\\frac{x}{2},\\frac{y}{2}\\right) .\n  \\]  \n  The manuscript’s version with the prefactor 4 and the shifted arguments is algebraically equivalent to the standard definition **only if one interprets the left‑hand side as \\(\\psi(x/2,y/2)\\)**. This unconventional notation can lead to confusion.  \n- **Correction:** Either rewrite the equation in the conventional form or add a clarifying sentence stating that the expression is equivalent to the standard definition after a change of variables."
+  },
+  "R2-F9": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F9 – Bibliography entry typo (lower‑case author name)\n- **Location:** Bibliography, entry “pires11”  \n- **Category:** other  \n- **Severity:** typo  \n- **Confidence:** high  \n- **Quote:** \n  ```latex\n  \\bibitem[\\protect\\citeauthoryear{{Pires}, {Starck}, {Amara},\n    {R{\\'e}fr{\\'e}gier} \\& {Fadili}}{{Pires} et~al.}{2009}]{Pires09b}\n  ```  \n- **Problem:** The entry key “pires11” (lower‑case “p”) does not match the usual capitalised style, but this does not affect the scientific content.  \n- **Correction:** Change the key to “Pires11” (capital P) for consistency."
+  },
+  "R3-F1": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F1\n- Location: Eq. (3) and Eq. (11)\n- Category: equation\n- Severity: major (affects mathematical consistency of the filter definitions)\n- Confidence: high\n- Quote: `Q(\\vartheta) \\equiv \\frac{2}{\\vartheta^2}\\int_0^\\vartheta \\vartheta^\\prime U(\\vartheta^\\prime) d\\vartheta^\\prime - U(\\vartheta)\\ ,` (Eq. 3) and `U(\\vartheta) &=& \\frac{A}{\\theta^2}\\left(1-\\frac{b\\vartheta^2}{\\theta^2}\\right)\\exp\\left(-\\frac{b\\vartheta^2}{\\theta^2}\\right)\\ ,\\nonumber\\\\ Q(\\vartheta) &=& \\frac{A}{\\theta^2} \\frac{b\\vartheta^2}{\\theta^2}\\exp\\left(-\\frac{b\\vartheta^2}{\\theta^2}\\right)\\ ,` (Eq. 11)\n- Problem: The filter functions $U(\\vartheta)$ and $Q(\\vartheta)$ given in Eq. (11) do not satisfy the relationship defined in Eq. (3).\n- Evidence: Substituting the $U(\\vartheta)$ from Eq. (11) into the integral in Eq. (3):\n  Let $x = \\vartheta/\\theta$. Then $U(x) = \\frac{A}{\\theta^2}(1-bx^2)e^{-bx^2}$.\n  $\\int_0^\\vartheta \\vartheta' U(\\vartheta') d\\vartheta' = \\frac{A}{\\theta^2} \\int_0^x \\theta^2 y (1-by^2)e^{-by^2} dy = \\frac{A\\theta^2}{2b} \\left[ 1 - e^{-bx^2}(2-bx^2) \\right]$.\n  Multiplying by $2/\\vartheta^2 = 2/(\\theta^2 x^2)$ and subtracting $U(\\vartheta)$ yields:\n  $Q_{\\text{calc}}(\\vartheta) = \\frac{A}{\\theta^2} \\left\\{ \\frac{1}{bx^2}\\left[1 - e^{-bx^2}(2-bx^2)\\right] - (1-bx^2)e^{-bx^2} \\right\\}$.\n  This expression contains terms proportional to $1/x^2$ and does not simplify to the Mexican Hat form $\\frac{A}{\\theta^2} b x^2 e^{-bx^2}$ given in Eq. (11). The two equations are mathematically inconsistent.\n- Correction: Either Eq. (3) must be applied to derive $Q$ from a different $U$, or Eq. (11) must be corrected to reflect the true $Q$ derived from the given $U$ (which would not be a Mexican Hat form). In standard weak lensing literature, if $Q$ is taken as the Mexican Hat, $U$ is its integral transform, not another Mexican Hat."
+  },
+  "R3-F2": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F2\n- Location: Section 4.1, paragraph following Eq. (11)\n- Category: numerical claim\n- Severity: minor (wrong peak location, but does not invalidate the overall argument)\n- Confidence: high\n- Quote: `Note that the $Q(\\vartheta)$ filter function described in equation \\eqref{eq:mexhat} shows a peak at $\\vartheta = 2\\theta$, and tends to zero as $\\vartheta \\rightarrow \\infty$.`\n- Problem: The stated peak location $\\vartheta = 2\\theta$ is incorrect for the JBJ04 filter ($b=1/2$).\n- Evidence: For $Q(\\vartheta) \\propto \\vartheta^2 \\exp(-b\\vartheta^2/\\theta^2)$, the peak is found by setting $dQ/d\\vartheta = 0$:\n  $2\\vartheta \\exp(-b\\vartheta^2/\\theta^2) + \\vartheta^2 (-2b\\vartheta/\\theta^2) \\exp(-b\\vartheta^2/\\theta^2) = 0 \\Rightarrow 2 - 2b(\\vartheta/\\theta)^2 = 0 \\Rightarrow \\vartheta = \\theta/\\sqrt{b}$.\n  For the JBJ04 choice $b=1/2$, the peak is at $\\vartheta = \\sqrt{2}\\theta \\approx 1.414\\theta$. The peak occurs at $2\\theta$ only if $b=1/4$, which is not the JBJ04 value.\n- Correction: Change to `shows a peak at $\\vartheta = \\sqrt{2}\\theta \\approx 1.41\\theta$`."
+  },
+  "R3-F3": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F3\n- Location: Section 5.2, paragraph discussing Euclid exposure\n- Category: numerical claim\n- Severity: major (off by factor of $\\sim 3600$, undermines quantitative estimates)\n- Confidence: high\n- Quote: `For a single Euclid exposure of $0.5$ deg$^2$, we can expect $N_{gal} \\sim 54,000$ ($30$ galaxies/arcmin$^2$) - $180,000$ ($100$ galaxies/arcmin$^2$).`\n- Problem: The galaxy count is inconsistent with the stated area and surface density due to a unit conversion error.\n- Evidence: $0.5 \\text{ deg}^2 = 0.5 \\times (3600)^2 \\text{ arcmin}^2 = 6,480,000 \\text{ arcmin}^2$.\n  At a density of $30 \\text{ arcmin}^{-2}$, $N_{gal} = 6.48 \\times 10^6 \\times 30 \\approx 1.94 \\times 10^8$.\n  The stated value $54,000$ corresponds to an area of $\\sim 1800 \\text{ arcmin}^2 \\approx 0.0005 \\text{ deg}^2$, off by a factor of $\\sim 3600$.\n- Correction: Update the area to match the count ($\\sim 0.0005 \\text{ deg}^2$) or update the count to $\\sim 1.9 \\times 10^8$ (for $30/\\text{arcmin}^2$) or $\\sim 6.5 \\times 10^8$ (for $100/\\text{arcmin}^2$)."
+  },
+  "R3-F4": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F4\n- Location: Section 2.1, paragraph introducing Eq. (3)\n- Category: prior work\n- Severity: minor (overclaims novelty of a standard relation)\n- Confidence: high\n- Quote: `Q(|\\bx|) is a second radially-symmetric function which, as we derive here for the first time, is related to U(|\\bx|) by:`\n- Problem: The relation between the convergence filter $U$ and shear filter $Q$ in aperture mass statistics is well-established in the literature, notably in Schneider et al. (1998) and Seitz & Schneider (1995). It is not a new derivation.\n- Evidence: Standard weak lensing formalism (e.g., Schneider et al. 1998, Eq. 24; Seitz & Schneider 1995) gives $Q(\\vartheta) = \\frac{2}{\\vartheta^2}\\int_0^\\vartheta \\vartheta' U(\\vartheta') d\\vartheta' - U(\\vartheta)$ as a direct consequence of the divergence relation $\\kappa = \\frac{1}{2}\\nabla\\cdot\\boldsymbol{\\gamma}$ and integration by parts.\n- Correction: Remove \"as we derive here for the first time\" and cite the standard references (e.g., Schneider et al. 1998)."
+  },
+  "R3-F5": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F5\n- Location: Section 2.1, Eq. (4) and Eq. (10)\n- Category: consistency\n- Severity: minor (internal inconsistency in filter definition)\n- Confidence: high\n- Quote: `U(\\vartheta) is subject to the condition that \\int_0^\\theta \\vartheta\\ U(\\vartheta) \\ d\\vartheta = 0\\ ,` (Eq. 4) and the S98 filter form in Eq. (10).\n- Problem: The paper states that $U(\\vartheta)$ must satisfy the zero-mean compensation condition $\\int_0^\\theta \\vartheta U(\\vartheta) d\\vartheta = 0$. However, the S98 filter defined in Eq. (10) does not satisfy this condition.\n- Evidence: Evaluating the integral for the S98 filter with standard $\\ell=2$:\n  $\\int_0^1 x (1-x^2)^2 (\\frac{1}{3} - x^2) dx = \\frac{1}{72} \\neq 0$.\n  The S98 filter is not zero-mean over the aperture. In standard practice, the aperture mass uses a compensated filter $W(\\vartheta) = U(\\vartheta) - \\bar{U}$, where $\\bar{U}$ is the mean over the aperture. The paper omits this mean subtraction in Eq. (1) while simultaneously demanding $U$ be zero-mean in Eq. (4).\n- Correction: Clarify that the actual filter applied is $U(\\vartheta) - \\frac{1}{\\pi\\theta^2}\\int_0^\\theta 2\\pi\\vartheta' U(\\vartheta') d\\vartheta'$, or remove Eq. (4) as a strict condition on $U$ and note that compensation is achieved via mean subtraction."
+  },
+  "R4-F1": {
+   "run": "recompute",
+   "text": "### F1\n- Location: Figure 1 caption; Section 4.3, paragraph 1; Figure 2 caption\n- Category: consistency\n- Severity: major\n- Confidence: high\n- Quote: Figure 1 caption: \"The filters considered are those of Schneider et al. (1998) (taking $\\ell = 2$, labelled S98)\". Section 4.3: \"The label S98 corresponds to the filters in equation (10) taking $\\ell = 3$\". Figure 2 caption: \"We have plotted the S98 for both $\\ell = 3$ as before (solid curve) and $\\ell = 1$ (dotted curve)\".\n- Problem: The Schneider et al. (1998) filter parameter $\\ell$ is stated as 2 in the Figure 1 caption but as 3 in Section 4.3 and Figure 2 caption. These are mutually inconsistent. The normalization factor $(\\ell+2)^2/\\pi$ differs by a factor of $25/16 \\approx 1.56$ between $\\ell=2$ and $\\ell=3$, and the Q filter peak position and amplitude also differ. In the original Schneider et al. (1998) paper, the most commonly adopted value is $\\ell=2$.\n- Evidence: check_s98_ell.py output showing different Q peak positions and normalization factors for $\\ell=2$ versus $\\ell=3$.\n- Correction: The Figure 1 caption should say $\\ell = 3$ (to match the text and Figure 2), or the text and Figure 2 caption should say $\\ell = 2$ (to match the caption). The authors should clarify which value was used."
+  },
+  "R4-F2": {
+   "run": "recompute",
+   "text": "### F2\n- Location: Section 4.1, paragraph after Eq. (11)\n- Category: numerical claim\n- Severity: major\n- Confidence: high\n- Quote: \"Note that the $Q(\\vartheta)$ filter function described in equation (11) shows a peak at $\\vartheta = 2\\theta$, and tends to zero as $\\vartheta \\rightarrow \\infty$.\"\n- Problem: The Q filter for the Mexican Hat family (Eq. 11) does NOT peak at $\\vartheta = 2\\theta$ (i.e., $\\eta = 2$). The actual peak is at $\\eta = 1/\\sqrt{b}$. For $b=1/2$ (Jarvis/Zhang), the peak is at $\\eta = \\sqrt{2} \\approx 1.414$. For $b=4$ (van Waerbeke), the peak is at $\\eta = 0.5$. The paper's claim of a peak at $\\eta = 2$ is incorrect for both cases.\n- Evidence: check_mexhat_peak.py output: \"Analytical peak: eta = 1/sqrt(b) = 1.414214 (for b=0.5)\" and \"Analytical peak: eta = 1/sqrt(b) = 0.500000 (for b=4.0)\". Numerical peak locations confirmed to within $10^{-5}$.\n- Correction: The peak is at $\\vartheta = \\theta/\\sqrt{b}$, i.e., $\\eta = 1/\\sqrt{b}$. For the Jarvis/Zhang choice ($b=1/2$), the peak is at $\\vartheta = \\sqrt{2}\\,\\theta \\approx 1.41\\,\\theta$. For the van Waerbeke choice ($b=4$), the peak is at $\\vartheta = \\theta/2 = 0.5\\,\\theta$."
+  },
+  "R4-F3": {
+   "run": "recompute",
+   "text": "### F3\n- Location: Section 4.2, Eq. (12); Section 3, paragraph after Eq. (8)\n- Category: equation\n- Severity: major\n- Confidence: high\n- Quote: Section 3: \"By definition, wavelets are compensated functions; i.e. the wavelet function $\\psi(x)$ is constrained such that $\\int_{\\mathbb{R}^1} \\psi(x)dx = 0$.\" Eq. (12): \"$\\psi(x/2,y/2) = 4[\\varphi(x,y) - \\frac{1}{4}\\varphi(x/2,y/2)]$\"\n- Problem: The starlet wavelet defined in Eq. (12) has integral $\\int \\psi(x)\\,dx = 4$, not 0. The paper claims wavelets are compensated (integral = 0), but Eq. (12) defines a wavelet with integral 4. The standard starlet wavelet should be $\\psi(x) = 2\\varphi(2x) - \\varphi(x)$, which has integral 0. The factor of 4 in Eq. (12) should be 2.\n- Evidence: check_phi_norm.py output: \"Integral of psi(x) dx = 4.00e+00 (Should be 0 for a compensated wavelet)\". check_starlet.py output: \"Integral of psi(x) dx = 4.00e+00\".\n- Correction: Eq. (12) should read $\\psi(x/2,y/2) = 2[\\varphi(x,y) - \\frac{1}{2}\\varphi(x/2,y/2)]$, giving $\\psi(x,y) = 2\\varphi(2x,2y) - \\varphi(x,y)$, which has integral 0."
+  },
+  "R4-F4": {
+   "run": "recompute",
+   "text": "### F4\n- Location: Section 2.1, Eq. (3)\n- Category: equation\n- Severity: major\n- Confidence: high\n- Quote: \"Q(\\vartheta) \\equiv \\frac{2}{\\vartheta^2}\\int_0^\\vartheta \\vartheta^\\prime U(\\vartheta^\\prime) d\\vartheta^\\prime - U(\\vartheta)\"\n- Problem: Eq. (3) is incorrect. The correct relation between U and Q (from Schneider 1996) for a compensated filter is:\n  $$Q(s) = \\frac{2}{s}\\int_0^s t\\,U(t)\\,dt + 2s\\,U(s)$$\n  The paper's Eq. (3) has $(2/s^2)$ instead of $(2/s)$ and $-U(s)$ instead of $+2s\\,U(s)$. The paper claims this relation was \"derived here for the first time,\" but it does not match the standard derivation.\n- Evidence: check_UQ_relation.py shows that the Mexican Hat Q satisfies the paper's Eq. (3) to within $7\\times 10^{-8}$ (by construction, since the Mexican Hat U and Q are defined to satisfy Eq. (3)). However, the S98 Q does NOT satisfy the paper's Eq. (3) (max difference $\\sim 0.14$ for $\\ell=3$), nor does it satisfy the correct relation. The paper's Eq. (3) is not the standard U-Q relation.\n- Correction: The correct relation is $Q(s) = \\frac{2}{s}\\int_0^s t\\,U(t)\\,dt + 2s\\,U(s)$."
+  },
+  "R4-F5": {
+   "run": "recompute",
+   "text": "### F5\n- Location: Section 4.2, Eq. (15) (starlet Q filter)\n- Category: equation\n- Severity: minor\n- Confidence: high\n- Quote: Eq. (15) gives the starlet Q filter function.\n- Problem: The starlet Q filter from Eq. (15) has $\\int_0^1 \\eta\\,Q(\\eta)\\,d\\eta = 0.215646$, not $1/(2\\pi) \\approx 0.159155$. This means the normalization of the Q filter does not correspond to the standard convention where the aperture mass of a point mass equals its convergence. However, the paper does not explicitly state the normalization convention, and the Q filter is consistent with the U filter via Eq. (3) (to within numerical precision $\\sim 4\\times 10^{-7}$).\n- Evidence: check_starlet.py output: \"Integral r*Q(r) dr (should be 1): 0.215646\" and \"Max difference between Q from Eq.(3) and Q from Eq.(15): 3.91e-07\".\n- Correction: If the standard normalization is intended, the Q filter should be rescaled by $1/(2\\pi \\times 0.215646) \\approx 0.738$. However, since the paper does not claim a specific normalization, this may be intentional."
+  },
+  "R4-F6": {
+   "run": "recompute",
+   "text": "### F6\n- Location: Section 5, paragraph 2\n- Category: consistency\n- Severity: minor\n- Confidence: high\n- Quote: \"We consider aperture scales $\\theta = [2, 4, 8, 16, 32, 64]$, which correspond to $J = j_{\\max}+1 = [2, 3, 4, 5, 6, 7]$ wavelet scales in the wavelet transform.\"\n- Problem: The correspondence is correct: $J = \\log_2(\\theta) + 1$ holds for all six values. No error found.\n- Evidence: check_speedup.py output confirms all six correspondences match exactly."
+  },
+  "R4-F7": {
+   "run": "recompute",
+   "text": "### F7\n- Location: Section 5, paragraph 2\n- Category: numerical claim\n- Severity: minor\n- Confidence: medium\n- Quote: \"At $\\theta = 64$ pixels, the wavelet transform is $\\sim 1200 \\times$ faster than the aperture mass algorithm.\"\n- Problem: The theoretical scaling ratio $\\theta^2/J$ at $\\theta=64$ gives $64^2/7 \\approx 585$, which is roughly half the claimed 1200×. However, the actual speedup depends on constant factors in the implementations, and the paper's value comes from actual benchmarking. The claim is plausible but not derivable from the complexity analysis alone.\n- Evidence: check_speedup.py output: \"At theta=64: ratio = 64^2 / 7 = 585.1\".\n- Correction: No correction needed; the 1200× value is from actual benchmarking, not theoretical scaling."
+  },
+  "R4-F8": {
+   "run": "recompute",
+   "text": "### F8\n- Location: Section 5.2\n- Category: numerical claim\n- Severity: minor\n- Confidence: high\n- Quote: \"For a single Euclid exposure of 0.5 deg$^2$, we can expect $N_{gal} \\sim 54,000$ (30 galaxies/arcmin$^2$) -- 180,000 (100 galaxies/arcmin$^2$).\"\n- Problem: The calculation is correct: $0.5 \\times 3600 = 1800$ arcmin$^2$, and $1800 \\times 30 = 54,000$, $1800 \\times 100 = 180,000$. No error found.\n- Evidence: check_galaxy_counts.py output confirms both values."
+  },
+  "R4-F9": {
+   "run": "recompute",
+   "text": "### F9\n- Location: Section 5.2\n- Category: numerical claim\n- Severity: minor\n- Confidence: high\n- Quote: \"For a Euclid exposure, assuming pixels of 1 arcminute, we have $N_{pix}^2 = 1800$.\"\n- Problem: The notation $N_{pix}^2$ is ambiguous. It means the total number of pixels is 1800 (not $N_{pix}$ squared). For a 0.5 deg$^2$ image with 1 arcminute pixels, the total number of pixels is indeed $0.5 \\times 3600 = 1800$. The value is correct, but the notation could be clearer.\n- Evidence: check_galaxy_counts.py output confirms $N_{pix}^2 = 1800$ as total pixel count."
+  }
+ },
+ "groups": [
+  {
+   "ids": [
+    "R1-F2",
+    "R2-F1",
+    "R3-F5"
+   ],
+   "title": "Incorrect S98 filter formula and lack of compensation",
+   "gid": "G01",
+   "runs": [
+    "gemma4-31b-128k",
+    "gpt-oss-120b-128k",
+    "qwen3.6-35b-coding-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R1-F4",
+    "R2-F4",
+    "R4-F1"
+   ],
+   "title": "Inconsistent polynomial order ℓ used for the S98 filter",
+   "gid": "G02",
+   "runs": [
+    "gemma4-31b-128k",
+    "gpt-oss-120b-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R1-F3",
+    "R2-F3",
+    "R3-F1",
+    "R3-F4",
+    "R4-F4"
+   ],
+   "title": "Incorrect or misattributed U–Q relation (Eq. 3) and novelty claim",
+   "gid": "G03",
+   "runs": [
+    "gemma4-31b-128k",
+    "gpt-oss-120b-128k",
+    "qwen3.6-35b-coding-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F8",
+    "R4-F3"
+   ],
+   "title": "Starlet wavelet definition errors (prefactor/sign and integral property)",
+   "gid": "G04",
+   "runs": [
+    "gpt-oss-120b-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R1-F1"
+   ],
+   "title": "Contradiction between separable starlet definition and radial aperture‑mass filters",
+   "gid": "G05",
+   "runs": [
+    "gemma4-31b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F2"
+   ],
+   "title": "Missing scaling argument in filter power spectrum definition (W(kθ))",
+   "gid": "G06",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F5"
+   ],
+   "title": "Abstract aperture‑radius range does not match tested values",
+   "gid": "G07",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F6"
+   ],
+   "title": "Conflicting statements on speed‑up magnitude at smallest scale",
+   "gid": "G08",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F7"
+   ],
+   "title": "Aperture‑mass convolution lacks explicit centre shift notation",
+   "gid": "G09",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F9"
+   ],
+   "title": "Bibliography entry key typo (lower‑case author name)",
+   "gid": "G10",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F2",
+    "R4-F2"
+   ],
+   "title": "Incorrect peak location claimed for JBJ04/Mexican‑Hat filter",
+   "gid": "G11",
+   "runs": [
+    "qwen3.6-35b-coding-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F3",
+    "R4-F8"
+   ],
+   "title": "Inconsistent Euclid galaxy‑count calculations and area conversion",
+   "gid": "G12",
+   "runs": [
+    "qwen3.6-35b-coding-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R4-F5"
+   ],
+   "title": "Starlet Q‑filter normalization deviates from standard convention",
+   "gid": "G13",
+   "runs": [
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R4-F6"
+   ],
+   "title": "No error in J‑θ correspondence (verification statement)",
+   "gid": "G14",
+   "runs": [
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R4-F7"
+   ],
+   "title": "Discrepancy between theoretical scaling and reported speed‑up factor",
+   "gid": "G15",
+   "runs": [
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R4-F9"
+   ],
+   "title": "Ambiguous notation N_pix^2 for total pixel count",
+   "gid": "G16",
+   "runs": [
+    "recompute"
+   ]
+  }
+ ]
+}

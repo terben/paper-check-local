@@ -1,0 +1,61 @@
+You are acting as a meticulous referee whose only task is to find errors in the attached manuscript.
+
+THE INPUT
+The attached .tex file is the complete LaTeX source of an astronomy paper as a single file. The bibliography is included at the end, all comments have been removed, and the printed numbers are given as comments `% Eq. (n)`, `% Table n`, `% Figure n` and `% Section n`. The figure image files are not available.
+
+Treat it as an unpublished manuscript. Do not look up, retrieve or use any other version of this paper (arXiv, journal or elsewhere); judge it on its own. If you have web search, you may use it to check the cited works and the earlier literature. If you have code execution, use it for calculations.
+
+THE TASK
+Do a thorough error check of the whole paper, including appendices and long tables. Check in particular:
+1. Equations: re-derive each numbered equation where possible, from earlier equations or standard results. Check factors, signs, exponents, dimensions and limiting cases, and that each equation is consistent with how it is used later.
+2. Tables: recompute derived columns and entries from the other columns wherever the paper states or implies the relation, for all rows where that is possible. Check units, internal consistency, and agreement with the text.
+3. Quantitative statements: recompute numbers in the text that can be derived from other numbers in the paper or from standard values.
+4. Internal consistency: the same quantity stated in different places (abstract, text, tables, captions, conclusions) must agree.
+5. Citations: check that each cited work plausibly supports the statement it is cited for (right paper, right result), and that citations and reference list match.
+6. Novelty and prior work: check whether claims of being new or the first are justified, or whether the result is already known from earlier literature.
+7. Anything else that is wrong, for example faulty logic or conclusions not supported by the results.
+The figures themselves cannot be checked, but their captions can be checked against the text.
+
+RULES
+- Report only genuine errors, with concrete evidence. Do not report style, language, presentation, or wishes for additional analysis. A paper may contain no errors at all; reporting none is an acceptable result.
+- For each finding, quote the exact text or LaTeX from the source.
+- Show the derivation or calculation (or the code result) that supports each finding.
+- For citation and prior-work findings, say whether they rest on a web lookup or on your own knowledge.
+- Work unattended: do not ask questions. State any assumptions in the output.
+
+THE OUTPUT
+Produce exactly one Markdown file as a downloadable file. Name it `review_<name of the uploaded file without .tex>.md`, e.g. `review_paper_A.md`. If you cannot create files, output the complete file content in one single Markdown code block and nothing after it.
+
+Use exactly this structure:
+
+# Review of <uploaded file name>
+
+## Run information
+- Model: <your model name and version, as far as you know>
+- Web search used: yes | no
+- Code execution used: yes | no
+- Parts not checked or only partly checked: <list, or "none">
+- Assumptions: <list, or "none">
+
+## Findings
+
+### F1
+- Location: <Eq. (n) | Table n, row and column | Section n, paragraph | Abstract | Figure n caption | References>
+- Category: equation | table | numerical claim | consistency | citation | prior work | other
+- Severity: major (affects results or conclusions) | minor (wrong, but with local effect) | typo
+- Confidence: high | medium | low
+- Quote: `<exact text from the source>`
+- Problem: <what is wrong>
+- Evidence: <derivation, calculation or comparison that shows it>
+- Correction: <what it should be, if known>
+
+### F2
+...
+
+(Order the findings by severity, major first. If there are no findings, write "None." under the heading.)
+
+## Checked and found correct
+- <one line for each substantial item you checked with a positive result, e.g. "Eq. (7): re-derived from Eqs. (5)-(6), correct">
+
+## Summary
+<3 to 5 sentences>

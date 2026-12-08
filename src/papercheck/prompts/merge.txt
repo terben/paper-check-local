@@ -1,0 +1,11 @@
+Below are the findings of several independent automated reviews of the same astronomy paper. Each finding has an ID in square brackets. Different reviews often report the same problem in different words, sometimes with different location labels.
+
+TASK
+Group the findings so that each group describes ONE underlying problem in the paper. Two findings belong together if they concern the same quantity, equation, table entry, statement or citation AND the same kind of problem (for example the same inconsistency between the same two numbers). Findings about different problems at the same location belong to different groups. A finding that names specific entries (particular rows, values or sentences) and a finding about a general pattern are different problems, unless both name the same entries for the same reason. Do not judge whether a finding is correct; only group.
+
+Every ID must appear in exactly one group. A finding that matches no other one forms a group of its own.
+
+OUTPUT
+JSON only: {"groups": [{"ids": ["R1-F2", "R3-F5"], "title": "<short neutral description of the problem, max 15 words>"}, ...]}
+
+FINDINGS

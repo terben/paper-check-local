@@ -1,0 +1,19 @@
+20:31:12 start paper_A_v3
+20:39:55 refute G01 (3 reports): confirmed, exit 0, 8.7 min - Incorrect S98 filter formula and lack of compensation
+20:40:22 refute G02 (3 reports): confirmed, exit 0, 0.4 min - Inconsistent polynomial order ℓ used for the S98 filter
+20:48:47 refute G03 (5 reports): confirmed, exit 0, 8.4 min - Incorrect or misattributed U–Q relation (Eq. 3) and novelty claim
+20:53:36 refute G04 (2 reports): refuted, exit 0, 4.8 min - Starlet wavelet definition errors (prefactor/sign and integral property)
+21:00:09 refute G05 (1 reports): confirmed, exit 0, 6.6 min - Contradiction between separable starlet definition and radial aperture‑mass filters
+21:01:51 refute G06 (1 reports): refuted, exit 0, 1.7 min - Missing scaling argument in filter power spectrum definition (W(kθ))
+21:02:25 refute G07 (1 reports): confirmed, exit 0, 0.6 min - Abstract aperture‑radius range does not match tested values
+21:03:19 refute G08 (1 reports): refuted, exit 0, 0.9 min - Conflicting statements on speed‑up magnitude at smallest scale
+21:05:28 refute G09 (1 reports): refuted, exit 0, 2.2 min - Aperture‑mass convolution lacks explicit centre shift notation
+21:05:50 refute G10 (1 reports): refuted, exit 0, 0.4 min - Bibliography entry key typo (lower‑case author name)
+21:06:13 refute G11 (2 reports): confirmed, exit 0, 0.4 min - Incorrect peak location claimed for JBJ04/Mexican‑Hat filter
+21:06:33 refute G12 (2 reports): refuted, exit 0, 0.3 min - Inconsistent Euclid galaxy‑count calculations and area conversion
+21:08:59 refute G13 (1 reports): refuted, exit 0, 2.4 min - Starlet Q‑filter normalization deviates from standard convention
+21:09:16 refute G14 (1 reports): refuted, exit 0, 0.3 min - No error in J‑θ correspondence (verification statement)
+21:09:46 refute G15 (1 reports): refuted, exit 0, 0.5 min - Discrepancy between theoretical scaling and reported speed‑up factor
+21:10:17 refute G16 (1 reports): refuted, exit 0, 0.5 min - Ambiguous notation N_pix^2 for total pixel count
+21:10:17 report: 6 confirmed, 0 unclear, 10 refuted
+21:10:17 done after 39.1 min

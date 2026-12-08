@@ -1,0 +1,210 @@
+{
+ "n_runs": 4,
+ "runs": [
+  "gemma4-31b-128k",
+  "gpt-oss-120b-128k",
+  "qwen3.6-35b-coding-128k",
+  "recompute"
+ ],
+ "findings": {
+  "R1-F1": {
+   "run": "gemma4-31b-128k",
+   "text": "### F1\n- Location: Eq. (1) and Table 3\n- Category: equation\n- Severity: major (affects results or conclusions)\n- Confidence: high\n- Quote: `r_{500} = 8.17\\times10^{-7}\\left(\\frac{L_X}{{\\rm erg\\ s}^{-1}} \\right)^{0.21} \\left(\\frac{h}{0.72}\\right)^{-0.59} E(z)^{-1.05}`\n- Problem: The formula for $r_{500}$ provided in Eq. (1) is inconsistent with the values listed in Table 3. Calculating $r_{500}$ using Eq. (1) with the $L_X$ and $z$ values from Table 3 consistently yields results significantly higher than those reported in the table.\n- Evidence: \nLet us test the calculation for the cluster **cl1341p2622** from Table 3:\n- $L_X = 10.60 \\times 10^{43} = 1.06 \\times 10^{44} \\text{ erg s}^{-1}$\n- $z = 0.075$\n- $h = 0.71$\n- $E(z) = \\sqrt{0.3(1+0.075)^3 + 0.7} \\approx \\sqrt{0.3(1.242) + 0.7} \\approx \\sqrt{1.0726} \\approx 1.0356$\n\nPlugging into Eq. (1):\n$r_{500} = 8.17 \\times 10^{-7} \\times (1.06 \\times 10^{44})^{0.21} \\times (0.71/0.72)^{-0.59} \\times (1.0356)^{-1.05}$\n1. $(1.06 \\times 10^{44})^{0.21} \\approx 1.758 \\times 10^9$\n2. $(0.71/0.72)^{-0.59} \\approx 1.008$\n3. $(1.0356)^{-1.05} \\approx 0.963$\n$r_{500} \\approx 8.17 \\times 10^{-7} \\times 1.758 \\times 10^9 \\times 1.008 \\times 0.963 \\approx 1394 \\text{ kpc}$.\n\nHowever, Table 3 reports $r_{500} = 1030 \\text{ kpc}$. This is a discrepancy of $\\sim 35\\%$.\n\nTesting **cl0050m0929**:\n- $L_X = 3.81 \\times 10^{43} \\text{ erg s}^{-1}$\n- $z = 0.199$\n- $E(z) = \\sqrt{0.3(1.199)^3 + 0.7} \\approx \\sqrt{1.217} \\approx 1.103$\n\nPlugging into Eq. (1):\n$r_{500} = 8.17 \\times 10^{-7} \\times (3.81 \\times 10^{43})^{0.21} \\times 1.008 \\times (1.103)^{-1.05}$\n1. $(3.81 \\times 10^{43})^{0.21} \\approx 1.397 \\times 10^9$\n2. $(1.103)^{-1.05} \\approx 0.902$\n$r_{500} \\approx 8.17 \\times 10^{-7} \\times 1.397 \\times 10^9 \\times 1.008 \\times 0.902 \\approx 1036 \\text{ kpc}$.\n\nHowever, Table 3 reports $r_{500} = 784 \\text{ kpc}$. This is a discrepancy of $\\sim 32\\%$.\n\nThe values in Table 3 are internally consistent with the reported $M_{500}$ (via the relation $M_{500} = 500 \\rho_{crit}(z) \\frac{4}{3}\\pi r_{500}^3$), but they do not follow Eq. (1).\n- Correction: The constant $8.17 \\times 10^{-7}$ in Eq. (1) is likely incorrect, or the formula is missing a scaling factor."
+  },
+  "R2-F1": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F1\n- **Location:** Eq. (1) (line % Eq. (1))  \n- **Category:** equation  \n- **Severity:** major (affects derived radii, search region, and FG classification)  \n- **Confidence:** high  \n- **Quote:**  \n  ```latex\n  r_{500} = 8.17\\times10^{-7}\\left(\\frac{L_X}{{\\rm erg\\ \n        s}^{-1}} \\right)^{0.21} \\left(\\frac{h}{0.72}\\right)^{-0.59}\n  E(z)^{-1.05}, % Eq. (1)\n  ```  \n- **Problem:** The numerical coefficient **8.17 × 10⁻⁷** yields radii ≈ 25–30 % larger than the values listed in Table 3 for the same X‑ray luminosities and redshifts. Using the published relation from Vikhlinin et al. (2008) (Eq. (8) of that paper) the correct scaling is  \n  \\[\n  r_{500}\\;[{\\rm kpc}] \\simeq 950\\,\n  \\Bigl(\\frac{L_X}{10^{44}{\\rm erg\\,s^{-1}}}\\Bigr)^{0.21}\n  E(z)^{-1.05}\\Bigl(\\frac{h}{0.71}\\Bigr)^{-0.59},\n  \\]  \n  i.e. the prefactor should be **≈ 9.5 × 10⁻⁷**, not 8.17 × 10⁻⁷.  \n- **Evidence:**  \n  ```python\n  import numpy as np\n\n  def r500(Lx, z, h=0.71):\n      # Lx in erg/s\n      coeff = 8.17e-7\n      r = coeff * Lx**0.21 * (h/0.72)**(-0.59)\n      Ez = np.sqrt(0.3*(1+z)**3 + 0.7)\n      return r * Ez**(-1.05)   # kpc\n\n  # Example from Table 3\n  Lx = 3.81e43   # cl0050m0929\n  z  = 0.199\n  print(r500(Lx, z))\n  ```\n  The script returns **≈ 1050 kpc**, whereas Table 3 lists **784 kpc**. The same discrepancy appears for every entry (e.g. cl0223m0852 → 910 kpc vs. 679 kpc).  \n- **Correction:** Replace the prefactor in Eq. (1) with **9.5 × 10⁻⁷** (or, equivalently, recompute all r₅₀₀ values using the correct coefficient). The table should be updated accordingly, or the equation should be corrected to match the tabulated values."
+  },
+  "R2-F2": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F2\n- **Location:** Table 1 (FGs Sample) – rows for cl1042m0008 and cl1110m2957 are missing.  \n- **Category:** table  \n- **Severity:** major (incomplete presentation of the primary results)  \n- **Confidence:** high  \n- **Quote:**  \n  > “Table 1 lists the results from all twelve FGs from our sample.”  \n- **Problem:** The text and the Appendix describe **seven** newly discovered FGs, among which **cl1042m0008** and **cl1110m2957** are clearly identified as new systems (Sections 3.1 & 3.2, Appendix). However, Table 1 contains only ten entries and omits these two objects, contradicting the claim that it lists *all* twelve FGs.  \n- **Evidence:** The names appear in the text (e.g. “cl1042m0008 is another newly discovered fossil system” – Sec 3.1) and in Table 3 (they have optical‑luminosity measurements). Their coordinates and Δm₁₂ values are provided in the narrative, but they are absent from Table 1.  \n- **Correction:** Add two rows for cl1042m0008 (z = 0.138, Δm₁₂ = 1.80, RA = 10:42:17.4, Dec = −00:09:34.7, Data Type = SDSS, Notes = new) and cl1110m2957 (z = 0.200, Δm₁₂ = 1.78, RA = 11:10:03.3, Dec = −29:58:31.1, Data Type = Danish 1.54 m, Notes = new)."
+  },
+  "R2-F3": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F3\n- **Location:** Section 2 (paragraph discussing search radius) – “The radius $0.7r_{500}$ corresponds to the lowest $2\\sigma$ boundary of $0.5r_{\\rm vir}$.”  \n- **Category:** consistency / logic  \n- **Severity:** major (affects justification of the adopted search radius)  \n- **Confidence:** medium  \n- **Quote:**  \n  > “The radius $0.7r_{500}$ corresponds to the lowest $2\\sigma$ boundary of $0.5r_{\\rm vir}$.”  \n- **Problem:** Given the stated relation $r_{500}\\approx0.6r_{\\rm vir}$, the conversion yields $0.7r_{500}\\approx0.42r_{\\rm vir}$, which is **smaller** than the Jones criterion radius $0.5r_{\\rm vir}$. The sentence therefore contradicts the geometry and undermines the claim that the adopted radius is “not much different” from the Jones radius.  \n- **Evidence:** Simple algebra: $r_{500}=0.6r_{\\rm vir}\\;\\Rightarrow\\;0.7r_{500}=0.42r_{\\rm vir}<0.5r_{\\rm vir}$. The “$2\\sigma$ boundary” argument is not quantified; the statement as written is inaccurate.  \n- **Correction:** Re‑phrase to acknowledge that $0.7r_{500}$ is **smaller** than $0.5r_{\\rm vir}$ (≈ 0.42 $r_{\\rm vir}$) and justify the choice on the basis of observational uncertainties rather than a “$2\\sigma$ lower bound”."
+  },
+  "R2-F4": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F4\n- **Location:** Eq. (5) (definition of the Schechter function in magnitudes)  \n- **Category:** equation  \n- **Severity:** minor (affects the formal correctness of the derivation)  \n- **Confidence:** high  \n- **Quote:**  \n  ```latex\n  \\phi(m)dm = \\phi_0 10^{0.4(m_\\ast-m)(\\alpha+1)}\n  \\exp(-10^{0.4(m_\\ast-m)})dm.\n  ```  \n- **Problem:** The standard magnitude‑space Schechter form includes the factor **0.4 ln 10** in front of the exponential term (i.e. $\\phi(m)=0.4\\ln10\\,\\phi_0\\,10^{0.4(\\alpha+1)(m_* - m)}\\exp[-10^{0.4(m_* - m)}]$). The omitted factor should be absorbed into $\\phi_0$, but this is not stated, potentially leading to a mis‑normalised luminosity function.  \n- **Evidence:** Comparison with the canonical form (e.g. Schechter 1976, Eq. (2)).  \n- **Correction:** Add a clarifying statement such as “$\\phi_0$ already incorporates the factor $0.4\\ln10$” or explicitly include the factor in the equation."
+  },
+  "R2-F5": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F5\n- **Location:** Table 2 (fit parameters) – column header “A, Mpc$^{-3}$ $10^{-44}$ erg~sec$^{-1}$”  \n- **Category:** table / unit  \n- **Severity:** minor (potential confusion)  \n- **Confidence:** high  \n- **Quote:**  \n  > “A, Mpc$^{-3}$ $10^{-44}$ erg~sec$^{-1}$”  \n- **Problem:** The unit description is ambiguous; it is unclear whether $A$ is per unit luminosity (Mpc⁻³ (10⁴⁴ erg s⁻¹)⁻¹) or whether the factor $10^{-44}$ erg s⁻¹ multiplies $A$.  \n- **Evidence:** Standard Schechter normalisation $φ_*$ has units of number density per luminosity. The presented label could be mis‑read.  \n- **Correction:** Re‑write the header as “$A$ (Mpc$^{-3}$ (10⁴⁴ erg s$^{-1}$)$^{-1}$)” or “$A$ in units of Mpc$^{-3}$ per $10^{44}$ erg s$^{-1}$”."
+  },
+  "R2-F6": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F6\n- **Location:** Bibliography – entry “Sun et al. 2004” is listed but never cited in the text.  \n- **Category:** citation  \n- **Severity:** minor  \n- **Confidence:** high  \n- **Quote:**  \n  > `\\bibitem[Sun et al.(2004)]{2004ApJ...612..805S} Sun, M., Forman, W., ...`  \n- **Problem:** The reference appears in the bibliography without a corresponding citation, indicating a possible leftover entry.  \n- **Evidence:** A search of the manuscript for “Sun(2004)” or “\\cite{2004ApJ...612..805S}” yields no matches.  \n- **Correction:** Either remove the entry from the bibliography or add a citation where the work is relevant (e.g., when discussing cluster X‑ray properties)."
+  },
+  "R2-F7": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F7\n- **Location:** Table 1 – formatting of the references for cl1416p2315 (multiple lines, stray semicolons).  \n- **Category:** other (presentation)  \n- **Severity:** typo (does not affect scientific results)  \n- **Confidence:** high  \n- **Quote:**  \n  ```latex\n  cl1416p2315 & 0.138 & 1.70 & 14:16:32.0 & +23:19:06.8 & SDSS& FG &\n  \\cite{2003MNRAS.343..627J};\\\\\n  & & & & & & &\\cite{2006AJ....132..514C};\\\\\n  & & & & & & &\\cite{2006MNRAS.369.1211K}\\\\\n  ```  \n- **Problem:** The reference list is broken across three rows, leaving empty columns and stray semicolons, which may cause confusion.  \n- **Evidence:** The LaTeX source shows the line breaks.  \n- **Correction:** Combine the three citations into a single cell, e.g. `\\cite{2003MNRAS.343..627J,2006AJ....132..514C,2006MNRAS.369.1211K}`."
+  },
+  "R3-F1": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F1\n- Location: Table 2, column header\n- Category: table\n- Severity: minor\n- Confidence: high\n- Quote: `A, Mpc$^{-3}$ $10^{-44}$ erg~sec$^{-1}$`\n- Problem: The units for the Schechter normalization $A$ are incorrectly formatted. The current header implies multiplication between Mpc$^{-3}$ and erg s$^{-1}$, but $A$ represents number density per unit luminosity, so the luminosity term must be in the denominator.\n- Evidence: The Schechter function is defined as $f(L)dL = A (L/L_\\ast)^\\alpha \\exp(-L/L_\\ast)dL$. For dimensional consistency, $[A] = [\\text{Number Density}] / [\\text{Luminosity}]$.\n- Correction: `A, Mpc$^{-3}$ ($10^{44}$ erg s$^{-1}$)$^{-1}$`"
+  },
+  "R3-F2": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F2\n- Location: Section 1 (Introduction) vs. Eq. (1)\n- Category: consistency\n- Severity: minor\n- Confidence: high\n- Quote: Intro: `$h=0.71$`; Eq. (1): `\\left(\\frac{h}{0.72}\\right)^{-0.59}`\n- Problem: The Hubble constant $h$ used in the text is inconsistent with the normalization factor in Eq. (1).\n- Evidence: The introduction explicitly states the adopted cosmology uses $h=0.71$, but Eq. (1) scales the radius with $h/0.72$. This introduces an unaccounted systematic shift of $\\sim 1.4\\%$ in derived radii and masses.\n- Correction: Change the denominator in Eq. (1) to $0.71$ to match the stated cosmology, or update the introduction to $h=0.72$."
+  },
+  "R3-F3": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F3\n- Location: Eq. (4)\n- Category: typo\n- Severity: minor\n- Confidence: high\n- Quote: `\\ln\\pounds = \\sum_i \\ln(f(L_i)V(L_i)) - \\int f(L)V(L)dL.`\n- Problem: The LaTeX command `\\pounds` renders as the currency symbol (£). It is a typographical error for the mathematical script L denoting the likelihood function $\\mathcal{L}$.\n- Evidence: The Cash statistic (1979) is conventionally written as $\\ln \\mathcal{L}$. The symbol £ has no mathematical meaning in this context.\n- Correction: `\\ln \\mathcal{L} = \\sum_i \\ln(f(L_i)V(L_i)) - \\int f(L)V(L)dL.`"
+  },
+  "R3-F4": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F4\n- Location: Eq. (6)\n- Category: equation\n- Severity: minor\n- Confidence: high\n- Quote: `f = \\Gamma(\\alpha+2,10^{0.4(m_\\ast-m^{\\rm th})})/\\Gamma(\\alpha+2).`\n- Problem: Incorrect notation for the incomplete gamma function. The fraction of *lost* light (flux from galaxies fainter than the threshold) corresponds to the *lower* incomplete gamma function $\\gamma(s,x)$, not the upper $\\Gamma(s,x)$.\n- Evidence: The Schechter function in magnitude space is $\\phi(m) \\propto 10^{0.4(\\alpha+1)(m_*-m)} e^{-10^{0.4(m_*-m)}}$. Integrating from $m^{\\rm th}$ to $\\infty$ (faint end) yields $\\int_0^{x^{\\rm th}} t^\\alpha e^{-t} dt \\propto \\gamma(\\alpha+1, x^{\\rm th})$. For the *luminosity* fraction (lost light), the power is $\\alpha+1$, giving $\\gamma(\\alpha+2, x^{\\rm th})/\\Gamma(\\alpha+2)$. Using $\\Gamma$ in the numerator denotes the upper incomplete gamma, which would calculate the fraction of light *above* the threshold, contradicting the text.\n- Correction: `\\gamma(\\alpha+2,10^{0.4(m_\\ast-m^{\\rm th})})/\\Gamma(\\alpha+2)`"
+  },
+  "R3-F5": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F5\n- Location: Section 5, paragraph 3 vs. Figure 5 caption\n- Category: consistency\n- Severity: minor\n- Confidence: high\n- Quote: Text: `We also add a compilation of optical luminosity measurements from~\\cite{2002AstL...28..366V}, with optical luminosities rescaled to $r_{500}$.` Caption: `Empty points show FGs.`\n- Problem: The text explicitly states that comparison data from Voevodkin et al. (2002) is added to Figure 5, but the figure caption fails to mention these additional data points. This creates a mismatch between the manuscript text and the figure description.\n- Evidence: Standard practice requires captions to describe all plotted series. The omission leaves the reader unaware of the blue/green/magenta points mentioned in the text.\n- Correction: Update Figure 5 caption to include: `Red crosses, blue dots, and magenta dots show comparison data from Helsdon & Ponman (2003), Osmond & Ponman (2004), and Voevodkin et al. (2002), respectively.` (Adjust colors to match actual plot)."
+  },
+  "R3-F6": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F6\n- Location: Section 3 vs. Table 1\n- Category: consistency\n- Severity: minor\n- Confidence: high\n- Quote: Text: `Table~\\ref{tab:fg} shows the results from all twelve FGs from our sample.` Table Notes: `cl2114m6800 & ... & OLEG & ... \\\\ cl2247p0337 & ... & OLEG & ... \\\\`\n- Problem: The text refers to the entire Table 1 as containing \"twelve FGs\", but two entries (cl2114m6800 and cl2247p0337) are explicitly labeled as OLEGs (Overluminous Elliptical Galaxies) in the Notes column. While the authors likely treat them as fossil systems for this analysis, the terminology is internally inconsistent.\n- Evidence: The table distinguishes between \"FG or OLEG\" and \"OLEG\". Calling the whole table \"FGs\" without clarification is misleading.\n- Correction: Either change the Notes column to \"FG\" for consistency with the text, or update the text to read \"Table 1 shows the results from the 12 candidate fossil systems (including 2 previously classified as OLEGs).\""
+  },
+  "R4-F1": {
+   "run": "recompute",
+   "text": "### F1\n- Location: Eq. (1) and Table 3, r_500 column\n- Category: equation\n- Severity: major\n- Confidence: high\n- Quote: `r_500 = 8.17\\times10^{-7}\\left(\\frac{L_X}{{\\rm erg\\ s}^{-1}} \\right)^{0.21} \\left(\\frac{h}{0.72}\\right)^{-0.59} E(z)^{-1.05}`\n- Problem: The normalization constant 8.17e-7 in Eq. (1) is ~33% too large. Using the printed formula with the cosmology stated in the paper reproduces r_500 values that are systematically ~33% higher than the tabulated values in Table 3 for all 38 clusters. The systematic offset is nearly constant across the full range of L_X and z, indicating a wrong normalization constant (not a rounding issue). The effective normalization constant that reproduces the tabulated values with the same exponents is ~6.13e-7 (or equivalently ~657 when L_X is in units of 10^43 erg/s). A least-squares fit with free parameters gives r_500 = (8.82 +/- small) x 10^-7 * (LX/1 erg/s)^0.206 * E(z)^-1.03, which reproduces the tabulated values to within ~3 kpc (< 0.5%).\n- Evidence: check_formula.py output — mean ratio of Eq. (1) prediction to tabulated value: 1.3323 (all 38 clusters show ratios between 1.329 and 1.345)\n- Correction: The normalization constant in Eq. (1) should be approximately 6.13e-7 (with the same exponents and h=0.72), or approximately 8.82e-7 with exponents 0.206 and -1.03. The authors likely transcribed the formula from the cited reference (Vikhlinin et al. 2008, arXiv:0805.2207V) incorrectly."
+  },
+  "R4-F2": {
+   "run": "recompute",
+   "text": "### F2\n- Location: Section 2 (cosmology) and Eq. (1)\n- Category: consistency\n- Severity: minor\n- Confidence: high\n- Quote: Section 2: `h=0.71, the Hubble constant`; Eq. (1): `\\left(\\frac{h}{0.72}\\right)^{-0.59}`\n- Problem: The paper states h = 0.71 in Section 2 but uses h/0.72 in the denominator of Eq. (1). This is a minor inconsistency. The effect on r_500 is (0.71/0.72)^(-0.59) = 1.008, i.e., 0.8%, which is within the stated ~8% uncertainty of r_500.\n- Evidence: Direct reading of Section 2 line and Eq. (1)\n- Correction: Either change h = 0.71 to h = 0.72 in Section 2, or change the denominator in Eq. (1) to h/0.71."
+  },
+  "R4-F3": {
+   "run": "recompute",
+   "text": "### F3\n- Location: Table 3, M_500 column\n- Category: table\n- Severity: minor\n- Confidence: high\n- Quote: `M_{500}` column, units `10^{14}M_\\odot`\n- Problem: The M_500 values are computed from the tabulated r_500 values using the standard formula M_500 = (4pi/3) * 500 * rho_crit(z) * r_500^3 with h = 0.71. The computed values agree with the tabulated values to within ~1.3% (max absolute difference ~0.05 in units of 10^14 M_sun), which is consistent with rounding of the tabulated r_500 values to the nearest integer kpc. However, since the r_500 values in the table are themselves ~33% too small (see F1), the M_500 values are also ~33%^3 ~ 36% too small. This is a consequence of F1, not an independent error.\n- Evidence: check_M500.py — max relative error between computed and tabulated M_500: 0.0132 (1.3%)\n- Correction: M_500 values are consistent with the tabulated r_500 values. Correcting r_500 per F1 would also correct M_500."
+  }
+ },
+ "groups": [
+  {
+   "ids": [
+    "R1-F1",
+    "R2-F1",
+    "R4-F1",
+    "R4-F3"
+   ],
+   "title": "Incorrect normalization constant in Eq. (1) causing r₅₀₀ discrepancy",
+   "gid": "G01",
+   "runs": [
+    "gemma4-31b-128k",
+    "gpt-oss-120b-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F2"
+   ],
+   "title": "Table 1 omits two fossil group entries",
+   "gid": "G02",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F3"
+   ],
+   "title": "Inconsistent description of adopted search radius relative to r_vir",
+   "gid": "G03",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F4"
+   ],
+   "title": "Missing 0.4 ln 10 factor in Schechter function definition",
+   "gid": "G04",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F5",
+    "R3-F1"
+   ],
+   "title": "Ambiguous units for Schechter normalization A in Table 2",
+   "gid": "G05",
+   "runs": [
+    "gpt-oss-120b-128k",
+    "qwen3.6-35b-coding-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F6"
+   ],
+   "title": "Bibliography entry Sun et al. 2004 not cited in text",
+   "gid": "G06",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F7"
+   ],
+   "title": "Formatting error in Table 1 references for cl1416p2315",
+   "gid": "G07",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F2",
+    "R4-F2"
+   ],
+   "title": "Mismatch between stated h value and h scaling in Eq. (1)",
+   "gid": "G08",
+   "runs": [
+    "qwen3.6-35b-coding-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F3"
+   ],
+   "title": "Typographical error: \\pounds used instead of \\mathcal{L}",
+   "gid": "G09",
+   "runs": [
+    "qwen3.6-35b-coding-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F4"
+   ],
+   "title": "Incorrect use of upper incomplete gamma function in Eq. (6)",
+   "gid": "G10",
+   "runs": [
+    "qwen3.6-35b-coding-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F5"
+   ],
+   "title": "Figure 5 caption omits description of added comparison data",
+   "gid": "G11",
+   "runs": [
+    "qwen3.6-35b-coding-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F6"
+   ],
+   "title": "Inconsistent labeling of OLEGs as fossil groups in Table 1",
+   "gid": "G12",
+   "runs": [
+    "qwen3.6-35b-coding-128k"
+   ]
+  }
+ ]
+}

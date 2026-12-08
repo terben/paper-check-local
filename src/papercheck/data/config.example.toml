@@ -1,0 +1,62 @@
+# paper-check-local configuration. Every setting is optional; missing ones take the defaults shown here
+# (the configuration measured on the test cases, see docs/testcases.md). Print the effective
+# configuration with:  paper-check config --show my.toml
+
+[ollama]
+url = "http://127.0.0.1:11434"     # your Ollama server
+allow_remote = false               # true allows a non-local URL (the paper then leaves this machine!)
+keep_alive = "10m"
+unload_between_stages = true       # unload all models before each stage (big models do not fit together)
+
+[paths]
+runs_dir = "runs"                  # run directories go to <runs_dir>/<paper name>/ (or use: run -o DIR)
+
+[agent]                            # Claude Code is used as the agent harness, talking to Ollama
+claude = "claude"                  # executable name or path
+python = ""                        # Python for the agents' scripts (needs numpy, scipy, sympy, astropy);
+                                   # "" = the interpreter paper-check runs with
+timeout = 1800                     # seconds per agent run
+tools = "Bash,Read,Write,Edit,Glob,Grep"
+
+# Candidate reviews: each model reads the whole paper in one call.
+#   think:        true | false | "low" | "medium" | "high" (gpt-oss levels)
+#   num_predict:  maximum output tokens (thinking + answer)
+#   num_ctx:      context length; 0 = model default (use a 128k model variant or set it here)
+#   think_budget: > 0 enables budget forcing: thinking is cut after this many tokens and the answer is
+#                 requested without thinking, with the thinking so far as notes (for models that think forever)
+[[candidates]]
+model = "gpt-oss:120b-128k"
+think = "high"
+
+[[candidates]]
+model = "qwen3.6:35b-coding-128k"
+think = true
+
+[[candidates]]
+model = "gemma4:31b-128k"
+think = true
+
+# Example of a budget-forced candidate (not part of the measured default):
+# [[candidates]]
+# model = "qwen4:latest"
+# think = true
+# num_ctx = 131072
+# think_budget = 25000
+
+[recompute]                        # agent that recomputes tables, equations and numbers with Python
+enabled = true
+model = "qwen3.6:35b-coding-128k"
+
+[merge]                            # groups the findings of all candidate runs
+model = "gpt-oss:120b-128k"
+think = "medium"
+num_predict = 30000
+num_ctx = 0
+
+[refute]                           # one agent per group tries to refute it
+model = "qwen3.6:35b-coding-128k"
+runs = 1                           # > 1: a group counts as confirmed only if every run confirms it
+max_groups = 0                     # 0 = all groups
+
+[prompts]
+dir = ""                           # directory with your own review/recompute/merge/refute.txt (optional)

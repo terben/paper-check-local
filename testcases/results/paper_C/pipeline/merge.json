@@ -1,0 +1,254 @@
+{
+ "n_runs": 4,
+ "runs": [
+  "gemma4-31b-128k",
+  "gpt-oss-120b-128k",
+  "qwen3.6-35b-coding-128k",
+  "recompute"
+ ],
+ "findings": {
+  "R1-F1": {
+   "run": "gemma4-31b-128k",
+   "text": "### F1\n- Location: Table 1, last column and total row | Section 2.2, paragraph 7\n- Category: consistency\n- Severity: major (affects results or conclusions)\n- Confidence: high\n- Quote: `The unique optically confirmed X-ray cluster sample obtained by cross-matching with the four catalogues consists of 275 objects having at least photometric redshifts.` and Table 1 showing `Total ... 275`\n- Problem: The sum of the individual counts of the unique sample provided in the last column of Table 1 does not equal the stated total of 275.\n- Evidence: The values in the last column (\"Nr.CLG sample\") are: \n    - GMBCG: 123\n    - WHL: 82\n    - MaxBCG: 20\n    - AMF: 60\n    Calculation: $123 + 82 + 20 + 60 = 285$.\n    The text and the table total claim the result is 275. There is a discrepancy of 10 objects.\n- Correction: Either the total should be 285, or the individual counts in the last column of Table 1 must be corrected to sum to 275."
+  },
+  "R1-F2": {
+   "run": "gemma4-31b-128k",
+   "text": "### F2\n- Location: Eq. (6)\n- Category: equation\n- Severity: minor (wrong, but with local effect)\n- Confidence: medium\n- Quote: `\\log\\ (h(z)^{-1}\\ L_{500}) = (0.57 \\pm 0.05)  + (3.41 \\pm 0.15)\\ \\log\\ (T_{ap})`\n- Problem: The equation is missing the explicit units for the luminosity $L_{500}$, making the intercept $0.57$ ambiguous and numerically incompatible with standard X-ray luminosity units (e.g., $10^{44}$ erg s$^{-1}$) without a specific scale.\n- Evidence: Testing the equation with data from Table 2:\n    For cluster 005825: $T_{ap} = 1.07$, $L_{500} = 6.93 \\times 10^{42}$, $z = 0.2801 \\Rightarrow h(z) \\approx 1.153$.\n    LHS: $\\log(6.93 \\times 10^{42} / 1.153) = \\log(6.01 \\times 10^{42}) \\approx 42.78$.\n    RHS: $0.57 + 3.41 \\times \\log(1.07) \\approx 0.57 + 0.10 = 0.67$.\n    The equation only works if $L_{500}$ is expressed in units of $10^{42}$ erg s$^{-1}$, which is not stated in the equation or the surrounding text. If the unit is $10^{42}$ erg s$^{-1}$, the LHS is $\\log(6.01) \\approx 0.78$, which is reasonably close to $0.67$ given the scatter. However, if standard units ($10^{44}$) were intended, the intercept is completely wrong.\n- Correction: Specify the units of $L_{500}$ in the equation, e.g., $\\log\\ (h(z)^{-1}\\ L_{500} / 10^{42} \\text{ erg s}^{-1})$."
+  },
+  "R2-F1": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F1 – Inconsistent number of newly discovered X‑ray clusters\n- **Location:** Abstract (first paragraph), Section 4 (first paragraph), Section 5 (Summary)  \n- **Category:** consistency  \n- **Severity:** major (affects a key claim of the paper)  \n- **Confidence:** high  \n- **Quote:**  \n  - *Abstract:* “The first cluster sample … comprises 175 clusters, **among which 149 objects are new X‑ray discoveries** …”  \n  - *Section 4:* “…the final sample, which comprises 175 clusters. **For a fraction of 80 %, this is the first X‑ray detection** …” (80 % × 175 ≈ 140).  \n  - *Section 5:* “…the analysed sample … contains 175 X‑ray galaxy clusters … **(139 objects being newly discovered in X‑rays)** …”  \n- **Problem:** The three statements give three different numbers of new X‑ray detections (149, ≈140, and 139). This inconsistency undermines the claim that the sample largely consists of new discoveries.  \n- **Evidence:** Simple arithmetic: 149/175 = 85 % (as quoted later), 139/175 = 79 %, while the text in Sect. 4 implies ≈140/175 = 80 %. Only one of these can be correct. The catalogue entries in Table 2 contain 12 known X‑ray identifications out of the first 25 rows, suggesting a new‑source fraction of ≈85 % (≈149/175). The discrepancy must be resolved by the authors.  \n- **Correction:** The authors should adopt a single, consistent figure (e.g. “149 new X‑ray detections (≈85 % of the sample)”) and adjust all related statements accordingly."
+  },
+  "R2-F2": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F2 – Possible error in the L–M scaling relation (Eq. 1)\n- **Location:** Eq. (1) in Sect. 4 (the iterative procedure)  \n- **Category:** equation  \n- **Severity:** major (affects derived masses and radii)  \n- **Confidence:** high  \n- **Quote:**  \n  ```latex\n  M_{500} = 2 \\times 10^{14} M_{\\odot}\\ \\bigl(\n   \\frac{h(z)^{-1}\\ L_{bol}}{1.38\\times10^{44}\\ erg\\ s^{-1}} \\Bigr)^{1/2.08},\n  ```  \n- **Problem:** The exponent **1/2.08 ≈ 0.48** corresponds to an L–M slope of **α = 2.08** (i.e. L ∝ M^{2.08}).  Pratt et al. (2009, A&A 498, 361) report a **bolometric L–M slope of ≈ 1.64 ± 0.12**, i.e. **M ∝ L^{1/1.64} ≈ L^{0.61}**.  Consequently the exponent in Eq. (1) should be **≈ 0.61**, not **0.48**.  Moreover the normalisation (2 × 10¹⁴ M⊙ at L = 1.38 × 10⁴⁴ erg s⁻¹) does not match the Pratt et al. fit (≈ 10¹⁴·⁵ M⊙ at the same pivot).  \n- **Evidence:** Using the published Pratt et al. relation (M₅₀₀ = 10^{14.58} M⊙ (L₅₀₀/E(z)/10^{44})^{0.62}) and the values from Table 2 (e.g. detid = 005825, L₅₀₀ = 6.93 × 10⁴² erg s⁻¹) yields M₅₀₀ ≈ 2.8 × 10¹³ M⊙, whereas the table lists 4.05 × 10¹³ M⊙.  The discrepancy is systematic across the sample (see the numerical checks for rows 005825, 005901, 090256).  \n- **Correction:** Replace Eq. (1) with the correct orthogonal Pratt et al. (2009) relation, e.g.  \n  ```latex\n  M_{500}=10^{14.58}\\,M_{\\odot}\\,\n  \\left[\\frac{h(z)^{-1}\\,L_{500}}{10^{44}\\ {\\rm erg\\ s^{-1}}}\\right]^{0.62},\n  ```  \n  or, if the authors deliberately use the L–M slope of 2.08 (derived for a different band), they must **state explicitly** that they are applying a band‑specific relation and then **use the corresponding L_{bol}–M conversion**.  The present mixture of a bolometric luminosity with an L–M slope derived for the 0.5–2 keV band is inconsistent."
+  },
+  "R2-F3": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F3 – Typographical inconsistency in the WHL catalogue size (Table 1 vs. text)\n- **Location:** Table 1 (column “Nr. CLG”) and Sect. 2.2 (first paragraph)  \n- **Category:** table / consistency  \n- **Severity:** minor  \n- **Confidence:** high  \n- **Quote:**  \n  - Table 1: “WHL 39 688 0.05 – 0.6 DR6 150 82”  \n  - Text: “The catalogue of Wen, Han & Liu (2009) consists of **39 668** clusters …”  \n- **Problem:** The number of WHL clusters differs by 20 (39 688 vs. 39 668).  \n- **Evidence:** Direct comparison of the two statements.  \n- **Correction:** Adopt the correct figure (the published WHL catalogue contains 39 668 clusters; see Wen et al. 2009, ApJS 183, 197) and update Table 1 accordingly."
+  },
+  "R2-F4": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F4 – Missing reference for “[PBG2005]” appearing in Table 2\n- **Location:** Table 2, column “known X‑ray” (e.g. row 007340 shows “[PBG2005] 03”)  \n- **Category:** citation  \n- **Severity:** minor (does not affect results but leaves a citation dangling)  \n- **Confidence:** high  \n- **Quote:** “[PBG2005] 03” in the “known X‑ray” column, with no corresponding entry in the bibliography.  \n- **Problem:** The bibliography does not contain a reference with the label *PBG2005*; readers cannot locate the source.  \n- **Evidence:** The \\bibliography list contains 50 entries, none with the key *PBG2005*.  \n- **Correction:** Add the missing reference (presumably “Plionis B., Gioia I. M., Böhringer H. 2005, …” or whatever the intended work is) to the bibliography and update the table footnote accordingly."
+  },
+  "R2-F5": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F5 – Ambiguous definition of the critical density in Eq. (2)\n- **Location:** Eq. (2) in Sect. 4  \n- **Category:** equation  \n- **Severity:** minor (the formula works if the reader interprets **H** as **H₀**, but the notation is unclear)  \n- **Confidence:** medium  \n- **Quote:**  \n  ```latex\n  \\rho_{c}(z) = h(z)^{2} 3 H^{2} / 8 \\pi G .\n  ```  \n- **Problem:** The symbol **H** is not defined in the paper.  The standard expression is  \n  \\[\n  \\rho_{c}(z)=\\frac{3 H(z)^{2}}{8\\pi G}=\n  \\frac{3 H_{0}^{2}h(z)^{2}}{8\\pi G}.\n  \\]  \n  Without an explicit definition, a reader might mistakenly interpret **H** as **H(z)**, which would double‑count the factor *h(z)²*.  \n- **Evidence:** Standard cosmology textbooks; the authors later use *h(z)* explicitly, implying that *H* should be *H₀*.  \n- **Correction:** Clarify the equation, e.g.  \n  ```latex\n  \\rho_{c}(z)=\\frac{3\\,[H_{0}\\,h(z)]^{2}}{8\\pi G}\\, .\n  ```"
+  },
+  "R2-F6": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F6 – Inconsistent use of band‑specific L–M slope with bolometric luminosities\n- **Location:** Sect. 4, steps (i)–(vi) and Eq. (1)  \n- **Category:** equation / methodology  \n- **Severity:** minor (affects the physical parameters but does not invalidate the whole analysis)  \n- **Confidence:** medium  \n- **Quote:** “We used the published L₅₀₀ – M₅₀₀ relation \\citep[][their orthogonal fit for M₅₀₀ with Malmquist bias correction]{Pratt09}.”  \n- **Problem:** Pratt et al. (2009) present L–M relations for the **0.1–2.4 keV** band, not for bolometric luminosities.  The authors apply the relation to **bolometric** L₅₀₀ (after a correction factor of ≈1.5) without stating that a band conversion is required.  This may introduce a systematic bias in M₅₀₀ and R₅₀₀.  \n- **Evidence:** Comparison of the published Pratt et al. slope (α ≈ 1.64 for 0.1–2.4 keV) with the bolometric L–M slope (≈ 1.85) shows a ≈10 % difference.  The derived masses in Table 2 are systematically higher than those obtained with the published 0.1–2.4 keV relation.  \n- **Correction:** Either (i) use the band‑specific L–M parameters matching the bolometric luminosities (e.g. the relation given by Pratt et al. for bolometric L), or (ii) explicitly convert L₅₀₀ to the 0.1–2.4 keV band before applying the Pratt et al. relation, and document the conversion."
+  },
+  "R2-F7": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F7 – Duplicate inclusion of the `txfonts` package\n- **Location:** Preamble (`\\usepackage{txfonts}` appears twice)  \n- **Category:** other (non‑scientific)  \n- **Severity:** typo  \n- **Confidence:** high  \n- **Quote:**  \n  ```latex\n  \\usepackage{txfonts}\n  …\n  \\usepackage{txfonts}\n  ```  \n- **Problem:** Redundant package loading; harmless but unnecessary.  \n- **Correction:** Remove one of the duplicate `\\usepackage{txfonts}` lines."
+  },
+  "R3-F1": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F1\n- Location: Section 4, paragraph 5 (after Eq. 6)\n- Category: consistency\n- Severity: major\n- Confidence: high\n- Quote: `The ODR slope (present work), $3.41 \\pm 0.15$, is consistent with the BCES orthogonal slope \\citep{Pratt09} of the REXCESS sample, $3.35 \\pm 0.32$. In addition, the present slope is consistent with the BCES orthogonal slope (4.23 $\\pm$ 0.27) of the $L - T$ relation derived from a sample of 114 clusters ... by \\cite{Maughan11}.`\n- Problem: The claimed consistency with Maughan et al. (2011) is mathematically incorrect. The present slope is $3.41 \\pm 0.15$ (range $\\sim$3.26–3.56), while the cited value is $4.23 \\pm 0.27$ (range $\\sim$3.96–4.50). The intervals do not overlap, and the difference ($\\sim$0.82) exceeds $2.5\\sigma$.\n- Evidence: Direct comparison of the stated central values and uncertainties. $3.41 + 0.15 = 3.56 < 4.23 - 0.27 = 3.96$.\n- Correction: Remove the claim of consistency with Maughan (2011), or explicitly state that the slopes differ significantly ($>2.5\\sigma$) and discuss possible reasons (e.g., different sample properties, temperature ranges, or selection effects)."
+  },
+  "R3-F2": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F2\n- Location: Abstract vs. Section 5\n- Category: consistency\n- Severity: major\n- Confidence: high\n- Quote: Abstract: `149 objects are new X-ray discoveries while the others were previously known as X-ray sources.` / Section 5: `(139 objects being newly discovered in X-rays).`\n- Problem: Contradictory count of newly discovered X-ray clusters in the final sample (149 vs. 139).\n- Evidence: Direct text comparison.\n- Correction: Verify the actual count from the catalogue and update both locations to agree (likely 139 or 149, depending on the final screening)."
+  },
+  "R3-F3": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F3\n- Location: Section 2.2, paragraph 3\n- Category: other\n- Severity: major\n- Confidence: high\n- Quote: `The other 20 AMF clusters are not included in Fig.~\\ref{f:xoff}, because their BCG is outside one arcmin.`\n- Problem: Logical contradiction with the stated cross-matching criterion. The text explicitly states earlier in the same section: `We used an angular separation of one arcmin to cross-match the X-ray cluster candidates with the optical cluster catalogues.` If the cross-match radius is 1 arcmin, a matched BCG cannot be \"outside one arcmin\" from the X-ray center.\n- Evidence: Contradiction within Section 2.2 between the matching radius and the reason for exclusion from the offset distribution.\n- Correction: Clarify whether the offset refers to the separation between the X-ray center and the BCG (which could be $>1'$ even if matched within $1'$ to a different optical cluster), or if the matching radius was different for these objects. Rephrase to avoid contradiction."
+  },
+  "R3-F4": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F4\n- Location: Table 1, row WHL\n- Category: typo\n- Severity: minor\n- Confidence: high\n- Quote: Table 1 column `Nr. CLG` for WHL: `39,688`\n- Problem: Typographical error in the number of clusters in the WHL catalogue. The text in Section 2.2 correctly states `39,668`, and the original Wen et al. (2009) paper lists 39,668.\n- Evidence: Comparison with Section 2.2 text and the cited reference.\n- Correction: Change `39,688` to `39,668` in Table 1."
+  },
+  "R3-F5": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F5\n- Location: Table 2, column header (18)\n- Category: typo\n- Severity: minor\n- Confidence: high\n- Quote: `- L_ap`\n- Problem: The column header for the negative error of the aperture luminosity is missing the `e` (error) prefix, inconsistent with other error columns (e.g., `+ eL_ap`, `- eT_ap`).\n- Evidence: Inconsistent notation within the same table.\n- Correction: Change `- L_ap` to `- eL_ap`."
+  },
+  "R3-F6": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F6\n- Location: Section 1, paragraph 1\n- Category: typo\n- Severity: minor\n- Confidence: high\n- Quote: `Their locations are found to corresponding to large numbers of tightly clustered galaxies...`\n- Problem: Grammatical error / typo.\n- Evidence: \"found to corresponding to\" is ungrammatical.\n- Correction: Change to `correspond to` or `found to correspond to`."
+  },
+  "R3-F7": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F7\n- Location: Section 2.1, paragraph 4\n- Category: typo\n- Severity: minor\n- Confidence: high\n- Quote: `Sources with extent parameters equalling that boundary were discarded, screening of a few examples shows that those sources are spurious...`\n- Problem: Punctuation error creating a comma splice.\n- Evidence: Two independent clauses joined by a comma.\n- Correction: Change the comma to a period or semicolon: `...were discarded. Screening of a few examples shows...`"
+  },
+  "R3-F8": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F8\n- Location: Section 3.2.3, paragraph 4\n- Category: typo\n- Severity: minor\n- Confidence: high\n- Quote: `...or the photometric redshift for the remainder cluster sample.`\n- Problem: Grammatical error.\n- Evidence: \"remainder\" should be an adjective here.\n- Correction: Change to `remaining cluster sample`."
+  },
+  "R4-F1": {
+   "run": "recompute",
+   "text": "### F1\n- Location: Eq. (1) and Table 2, column (21) M_500, all 25 rows checked\n- Category: equation\n- Severity: major\n- Confidence: high\n- Quote: `M_{500} = 2 \\times 10^{14} M_{\\odot}\\ \\bigl( h(z)^{-1}\\ L_{bol} / 1.38\\times10^{44}\\ erg\\ s^{-1} \\Bigr)^{1/2.08}`\n- Problem: M_500 values in Table 2 are systematically 5–36% higher than Eq. (1) as printed would produce. For example, for detid 97911 (z=0.5865, L_500=279.44×10⁴² erg/s): Eq. (1) as printed gives M_500=24.07×10¹³ M_⊙, but Table 2 lists 19.60×10¹³ M_⊙. Conversely, working backwards from the tabulated M_500 and L_500, the relation is satisfied to within ~5% if h(z) is squared in the denominator (i.e., h(z)^{-2} instead of h(z)^{-1}). This is the standard form (Pratt 2009; L_bol in standard cosmology scales as h^{-2}).\n- Evidence: check_M500_form.py — Form A (as printed, h^{-1}): mean fractional deviation +13.4%; Form B (h^{-2}): mean fractional deviation +3.9%. With Form B, 22 of 25 rows agree within 5%.\n- Correction: Eq. (1) should read `h(z)^{-2}` instead of `h(z)^{-1}`, i.e. `M_{500} = 2 \\times 10^{14} M_{\\odot}\\ \\bigl( h(z)^{-2}\\ L_{bol} / 1.38\\times10^{44}\\ \\bigr)^{1/2.08}`. The tabulated M_500 values are consistent with the corrected form."
+  },
+  "R4-F2": {
+   "run": "recompute",
+   "text": "### F2\n- Location: Table 2, row detid=34903 (2XMM J030637.1-001803), column (7) scale\n- Category: table\n- Severity: major\n- Confidence: high\n- Quote: `5.18` (kpc/arcsec)\n- Problem: The scale factor for this row is listed as 5.18 kpc/arcsec but should be 5.81 kpc/arcsec at z=0.4576 with the stated cosmology. The value 5.18 is 12% too low. No standard cosmology variation produces this value. Interpolating between neighbouring rows confirms the correct value (~5.81).\n- Evidence: check_scale.py — `detid=34903  z=0.4576  paper=5.18  computed=5.8144  diff=+0.1225`\n- Correction: The scale factor should be 5.81 kpc/arcsec."
+  },
+  "R4-F3": {
+   "run": "recompute",
+   "text": "### F3\n- Location: Abstract (line 54) and Section 5 (line 796)\n- Category: consistency\n- Severity: minor\n- Confidence: high\n- Quote: Abstract: `149 objects are new X-ray discoveries`; Section 5: `139 objects being newly discovered in X-rays`\n- Problem: The number of newly discovered X-ray clusters differs by 10 between the Abstract (149) and Section 5 (139). Both refer to the same final sample of 175 clusters.\n- Evidence: check_text.py — `Abstract says 149 new, Section 5 says 139 new`\n- Correction: One of these numbers is wrong. The correct value should be verified against the author's records."
+  },
+  "R4-F4": {
+   "run": "recompute",
+   "text": "### F4\n- Location: Table 1, row WHL, column \"Nr CLG\" and Section 2.2 text (line 268)\n- Category: consistency\n- Severity: minor\n- Confidence: high\n- Quote: Table 1: `39,688`; Section 2.2: `39,668 clusters of galaxies`\n- Problem: The WHL catalogue size differs by 20 between the table (39,688) and the text (39,668). The original Wen, Han & Liu (2009) paper reports 39,668 clusters, suggesting the table value of 39,688 is a typographical error (transposed digits 68↔88).\n- Evidence: check_text.py — `WHL catalogue size: table=39688, text=39668`\n- Correction: The table value should likely be 39,668 to match the text and the original Wen et al. (2009) catalogue."
+  },
+  "R4-F5": {
+   "run": "recompute",
+   "text": "### F5\n- Location: Table 2, rows detid 90256 (z=0.2421) and 89885 (z=0.5383), column (9) R_500\n- Category: table\n- Severity: minor\n- Confidence: medium\n- Quote: detid 90256: `R_500 = 1102.80`; detid 89885: `R_500 = 665.42`\n- Problem: R_500 is computed from M_500 via Eq. (2) using ρ_c(z). Because M_500 values are systematically inconsistent with L_500 (see F1), the derived R_500 values are also affected. For detid 90256, the tabulated M_500=38.71 gives R_500=1021.6 kpc, but the table lists 1102.80 kpc (8% high). For detid 89885, tabulated M_500=9.23 gives R_500=565.5 kpc, but table lists 665.42 kpc (18% high). These specific R_500 values appear to be inconsistent even with the M_500 values in the same row, suggesting additional rounding or iteration effects not fully reproducible from the printed numbers.\n- Evidence: check_table2.py — `R500: paper=1102.8, computed=1021.56, frac=-0.073671` for detid 90256; `R500: paper=665.42, computed=565.50, frac=-0.150167` for detid 89885\n- Correction: R_500 values for these rows should be rechecked against the iterative procedure described in the paper."
+  }
+ },
+ "groups": [
+  {
+   "ids": [
+    "R2-F1",
+    "R3-F2",
+    "R4-F3"
+   ],
+   "title": "Inconsistent count of newly discovered X‑ray clusters across paper sections",
+   "gid": "G01",
+   "runs": [
+    "gpt-oss-120b-128k",
+    "qwen3.6-35b-coding-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F3",
+    "R3-F4",
+    "R4-F4"
+   ],
+   "title": "WHL catalogue size discrepancy between Table 1 and text",
+   "gid": "G02",
+   "runs": [
+    "gpt-oss-120b-128k",
+    "qwen3.6-35b-coding-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F2",
+    "R2-F6",
+    "R4-F1"
+   ],
+   "title": "Errors in L‑M scaling relation (Eq. 1) implementation and resulting masses",
+   "gid": "G03",
+   "runs": [
+    "gpt-oss-120b-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R1-F2"
+   ],
+   "title": "Missing units for luminosity in Eq. 6",
+   "gid": "G04",
+   "runs": [
+    "gemma4-31b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R1-F1"
+   ],
+   "title": "Total number of clusters in Table 1 does not match column sum",
+   "gid": "G05",
+   "runs": [
+    "gemma4-31b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F5"
+   ],
+   "title": "Undefined H in critical density formula (Eq. 2)",
+   "gid": "G06",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F4"
+   ],
+   "title": "Missing bibliography entry for [PBG2005] in Table 2",
+   "gid": "G07",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F7"
+   ],
+   "title": "Duplicate loading of txfonts package",
+   "gid": "G08",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F1"
+   ],
+   "title": "Incorrect claim of slope consistency with Maughan 2011",
+   "gid": "G09",
+   "runs": [
+    "qwen3.6-35b-coding-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F3"
+   ],
+   "title": "Logical contradiction about AMF cluster offset versus matching radius",
+   "gid": "G10",
+   "runs": [
+    "qwen3.6-35b-coding-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F5"
+   ],
+   "title": "Typo in Table 2 column header for negative luminosity error",
+   "gid": "G11",
+   "runs": [
+    "qwen3.6-35b-coding-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F6",
+    "R3-F7",
+    "R3-F8"
+   ],
+   "title": "Various minor typographical and grammatical errors",
+   "gid": "G12",
+   "runs": [
+    "qwen3.6-35b-coding-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R4-F2"
+   ],
+   "title": "Incorrect scale factor value for detid 34903 in Table 2",
+   "gid": "G13",
+   "runs": [
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R4-F5"
+   ],
+   "title": "Inconsistent R₅₀₀ values with listed M₅₀₀ in Table 2",
+   "gid": "G14",
+   "runs": [
+    "recompute"
+   ]
+  }
+ ]
+}

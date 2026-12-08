@@ -1,0 +1,17 @@
+21:39:55 start paper_C_v3
+21:42:31 refute G01 (3 reports): confirmed, exit 0, 2.6 min - Inconsistent count of newly discovered X‑ray clusters across paper sections
+21:42:56 refute G02 (3 reports): confirmed, exit 0, 0.4 min - WHL catalogue size discrepancy between Table 1 and text
+21:45:25 refute G03 (3 reports): refuted, exit 0, 2.5 min - Errors in L‑M scaling relation (Eq. 1) implementation and resulting masses
+21:47:36 refute G04 (1 reports): confirmed, exit 0, 2.2 min - Missing units for luminosity in Eq. 6
+21:48:08 refute G05 (1 reports): refuted, exit 0, 0.5 min - Total number of clusters in Table 1 does not match column sum
+21:52:19 refute G06 (1 reports): refuted, exit 0, 4.2 min - Undefined H in critical density formula (Eq. 2)
+21:53:02 refute G07 (1 reports): confirmed, exit 0, 0.7 min - Missing bibliography entry for [PBG2005] in Table 2
+21:53:20 refute G08 (1 reports): confirmed, exit 0, 0.3 min - Duplicate loading of txfonts package
+21:54:08 refute G09 (1 reports): confirmed, exit 0, 0.8 min - Incorrect claim of slope consistency with Maughan 2011
+21:54:46 refute G10 (1 reports): refuted, exit 0, 0.6 min - Logical contradiction about AMF cluster offset versus matching radius
+21:55:13 refute G11 (1 reports): confirmed, exit 0, 0.4 min - Typo in Table 2 column header for negative luminosity error
+21:55:54 refute G12 (3 reports): confirmed, exit 0, 0.7 min - Various minor typographical and grammatical errors
+21:57:02 refute G13 (1 reports): confirmed, exit 0, 1.1 min - Incorrect scale factor value for detid 34903 in Table 2
+22:02:33 refute G14 (1 reports): confirmed, exit 0, 5.5 min - Inconsistent R₅₀₀ values with listed M₅₀₀ in Table 2
+22:02:33 report: 10 confirmed, 0 unclear, 4 refuted
+22:02:33 done after 22.6 min

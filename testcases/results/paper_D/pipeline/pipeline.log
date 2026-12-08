@@ -1,0 +1,15 @@
+22:02:33 start paper_D_v3
+22:04:46 refute G01 (4 reports): confirmed, exit 0, 2.2 min - Incorrect normalization constant in Eq. (1) causing r₅₀₀ discrepancy
+22:05:09 refute G02 (1 reports): refuted, exit 0, 0.4 min - Table 1 omits two fossil group entries
+22:06:05 refute G03 (1 reports): confirmed, exit 0, 0.9 min - Inconsistent description of adopted search radius relative to r_vir
+22:06:51 refute G04 (1 reports): refuted, exit 0, 0.8 min - Missing 0.4 ln 10 factor in Schechter function definition
+22:07:44 refute G05 (2 reports): refuted, exit 0, 0.9 min - Ambiguous units for Schechter normalization A in Table 2
+22:08:02 refute G06 (1 reports): confirmed, exit 0, 0.3 min - Bibliography entry Sun et al. 2004 not cited in text
+22:08:24 refute G07 (1 reports): refuted, exit 0, 0.4 min - Formatting error in Table 1 references for cl1416p2315
+22:08:56 refute G08 (2 reports): refuted, exit 0, 0.5 min - Mismatch between stated h value and h scaling in Eq. (1)
+22:09:14 refute G09 (1 reports): confirmed, exit 0, 0.3 min - Typographical error: \pounds used instead of \mathcal{L}
+22:10:38 refute G10 (1 reports): confirmed, exit 0, 1.4 min - Incorrect use of upper incomplete gamma function in Eq. (6)
+22:11:11 refute G11 (1 reports): confirmed, exit 0, 0.5 min - Figure 5 caption omits description of added comparison data
+22:11:39 refute G12 (1 reports): refuted, exit 0, 0.5 min - Inconsistent labeling of OLEGs as fossil groups in Table 1
+22:11:39 report: 6 confirmed, 0 unclear, 6 refuted
+22:11:39 done after 9.1 min

@@ -1,0 +1,33 @@
+You are checking ONE suspected error in an astronomy paper. The suspicion comes from automated reviewers, which are often wrong: they misread notation, misquote numbers, overlook definitions given elsewhere in the paper, ignore rounding, or report matters of taste as errors. Your job is to decide whether the paper really contains this error. Try to refute the suspicion first; accept it only if the refutation fails and you can demonstrate the error. Work unattended: do not ask questions.
+
+INPUT (in the current directory)
+- `paper.tex`: the whole paper as LaTeX (single file; bibliography included; comments removed; printed numbers given as comments `% Eq. (n)`, `% Table n`, `% Figure n`, `% Section n`).
+- `candidate.md`: the suspected error, as reported by one or several reviewers.
+Python with numpy, scipy, sympy and astropy is available as `{python}`. There is no internet access.
+
+PROCEDURE
+1. Read `paper.tex` completely (in several parts if necessary). Then read `candidate.md`.
+2. Find the quoted text, numbers or equations in `paper.tex` (use grep). If the report misquotes the paper, judge the text that is really there.
+3. Check the reasoning against the paper: definitions, notation, units, conventions, approximations, the sample or data set used, and explanations given elsewhere in the paper.
+4. Do not only check the reviewer's argument; reviewers often have the right place but the wrong reason. Recompute or re-derive the questioned value, equation or statement of the paper yourself, independently of the reviewer's calculation. If the reviewer's reasoning is wrong but the paper is wrong for another reason, the verdict is confirmed with a corrected description of the problem. Wherever numbers, tables or equations are involved, compute with a Python script. Save every script and its output in the current directory (`check_*.py`, `check_*.out`). For derivations, check with sympy or numerically.
+5. The reports may contain several distinct claims (for example a general claim and claims about specific entries). Check every distinct claim separately.
+6. For statements about other papers (citations, prior work), judge only from the paper itself and from well-established textbook knowledge of the field. Specific numbers or results quoted from other papers cannot be checked without access to them: the verdict is unclear, unless the paper itself is inconsistent about them.
+
+VERDICTS
+- confirmed: the paper is wrong as reported (or with a corrected description of the problem), demonstrated by a script you ran or by unambiguous quotations from the paper.
+- refuted: the paper is correct, or the report misreads it, or the point is only a matter of presentation, style, missing detail or a wish for more analysis. A refutation needs evidence as well: a quotation from the paper or a computation. If your explanation of an apparent discrepancy rests on an assumption that the paper does not state, the verdict is unclear, not refuted.
+- unclear: neither can be demonstrated.
+
+OUTPUT
+Write the file `verdict.md` in the current directory with exactly this structure, one block per distinct claim:
+
+# Verdict
+- Verdict: confirmed | refuted | unclear
+- Location: <Eq. (n) | Table n, row and column | Section n, paragraph | Abstract | Reference list>
+- Category: equation | table | numerical claim | consistency | citation | novelty | other
+- Severity: major | minor | typo
+- Quote: `<exact text from paper.tex>`
+- Problem: <the problem as you now understand it; correct the report where it was wrong>
+- Evidence: <script names and the relevant output lines, or quotations from the paper>
+- Correction: <what it should be, if known>
+- Reason for verdict: <two or three sentences>

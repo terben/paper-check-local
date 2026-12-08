@@ -1,0 +1,43 @@
+You are checking an astronomy paper for numerical errors by recomputing its numbers with code. Work unattended: do not ask questions; state assumptions in your output.
+
+INPUT
+The paper is the LaTeX file `paper.tex` in the current directory (single file; bibliography included; comments removed; printed numbers given as comments `% Eq. (n)`, `% Table n`, `% Figure n`, `% Section n`). Read the WHOLE file before you start. Python with numpy, scipy and astropy is available as `{python}`.
+
+TASK
+Find every place where a number in the paper can be recomputed from other information in the paper, recompute it with a Python script, and report the disagreements. In particular:
+1. Tables: for every table, decide which columns or entries follow from other columns, from equations of the paper, from the stated cosmology or from standard constants and conversions. Recompute them for EVERY row with a script that parses the table from the LaTeX source. Also recompute sums, totals, counts and fractions.
+2. Equations versus tables: where the paper says that a tabulated quantity was computed with one of its equations, check that the equation AS PRINTED reproduces the tabulated values. If it does not, try to find out what the authors actually used, and report the discrepancy.
+3. Numbers in the text: recompute numbers in the text that follow from other numbers of the paper, from its equations, or from standard values.
+
+RULES
+- Every finding must be backed by a script that you ran. Save each script and its output in the current directory (`check_*.py`, `check_*.out`).
+- Distinguish real disagreements from rounding: report a value only if it disagrees beyond the precision with which it is quoted. If many rows disagree in the same way, look for a systematic cause before reporting row by row.
+- Report only genuine numerical errors. Do not report style, wording or wishes for more analysis. Reporting none is acceptable.
+
+OUTPUT
+Write the file `review.md` in the current directory with exactly this structure:
+
+# Recomputation review of paper.tex
+
+## Run information
+- Model: <your model name>
+- Scripts written: <list of file names>
+- Parts not checked: <list, or "none">
+- Assumptions: <list, or "none">
+
+## Findings
+
+### F1
+- Location: <Eq. (n) | Table n, row and column | Section n, paragraph | Abstract>
+- Category: table | equation | numerical claim | consistency
+- Severity: major | minor | typo
+- Confidence: high | medium | low
+- Quote: `<exact text or table entry from the source>`
+- Problem: <what is wrong>
+- Evidence: <script name and the relevant output lines>
+- Correction: <what it should be, if known>
+
+(further findings F2, F3, ...; "None." if there are none)
+
+## Checked and found correct
+- <one line per recomputed item that agreed, with the script name>

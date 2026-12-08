@@ -1,0 +1,237 @@
+{
+ "n_runs": 4,
+ "runs": [
+  "gemma4-31b-128k",
+  "gpt-oss-120b-128k",
+  "qwen3.6-35b-coding-128k",
+  "recompute"
+ ],
+ "findings": {
+  "R1-F1": {
+   "run": "gemma4-31b-128k",
+   "text": "### F1\n- Location: Eq. (15)\n- Category: equation\n- Severity: major\n- Confidence: high\n- Quote: `P_\\Phi(k)=\\frac{3}{2}\\frac{\\Omega_\\rmn{m}^2}{a^2}\\frac{H_0^4}{k^4}P_\\delta(k)`\n- Problem: The coefficient of the potential power spectrum is incorrect.\n- Evidence: According to the Poisson equation in comoving coordinates, $\\nabla^2 \\Phi = 4\\pi G \\bar{\\rho} a^2 \\delta$. In Fourier space, $\\Phi(k) = - \\frac{4\\pi G \\bar{\\rho} a^2}{k^2} \\delta(k)$. Substituting the background density today $\\bar{\\rho} = \\Omega_m \\rho_{crit} = \\Omega_m \\frac{3 H_0^2}{8\\pi G}$, we get:\n$$\\Phi(k) = - \\frac{4\\pi G \\Omega_m (3 H_0^2 / 8\\pi G) a^2}{k^2} \\delta(k) = - \\frac{3 \\Omega_m H_0^2 a^2}{2 k^2} \\delta(k)$$\nThe power spectrum is $P_\\Phi(k) = \\langle |\\Phi(k)|^2 \\rangle = \\left( \\frac{3 \\Omega_m H_0^2 a^2}{2 k^2} \\right)^2 P_\\delta(k) = \\frac{9}{4} \\Omega_m^2 H_0^4 \\frac{a^4}{k^4} P_\\delta(k)$. \nEven if the authors are using the \"Bardeen potential\" $\\Phi_B = \\Phi / a^2$ (which is common in cosmology to obtain a time-independent potential in the matter-dominated era), the power spectrum would be $P_{\\Phi_B} = \\frac{9}{4} \\Omega_m^2 H_0^4 \\frac{1}{k^4 a^2} P_\\delta(k)$. \nThe coefficient in Eq. (15) is $\\frac{3}{2}$ instead of $\\frac{9}{4}$, and the $a$-dependence in Eq. (15) is inconsistent with the standard comoving potential.\n- Correction: The coefficient should be $9/4$ instead of $3/2$."
+  },
+  "R1-F2": {
+   "run": "gemma4-31b-128k",
+   "text": "### F2\n- Location: Eq. (48)\n- Category: numerical claim\n- Severity: major\n- Confidence: high\n- Quote: `For 68 per cent confidence and $p=2$, it follows that $t=2.3$, while for 95 per cent confidence, $t=4.605$.`\n- Problem: The value provided for the 95% confidence interval for a $\\chi^2$ distribution with 2 degrees of freedom is incorrect; it is actually the value for the 90% confidence interval.\n- Evidence: For a $\\chi^2$ distribution with $p=2$ degrees of freedom, the cumulative distribution function is $F(x) = 1 - e^{-x/2}$. \nFor 68% confidence: $0.68 = 1 - e^{-x/2} \\implies e^{-x/2} = 0.32 \\implies x = -2 \\ln(0.32) \\approx 2.278 \\approx 2.3$. (Correct)\nFor 95% confidence: $0.95 = 1 - e^{-x/2} \\implies e^{-x/2} = 0.05 \\implies x = -2 \\ln(0.05) \\approx 5.991$.\nChecking the provided value $t=4.605$: $F(4.605) = 1 - e^{-4.605/2} = 1 - e^{-2.3025} \\approx 1 - 0.1 = 0.9$.\nThus, $t=4.605$ corresponds to a 90% confidence level, not 95%.\n- Correction: For 95% confidence, $t \\approx 5.99$."
+  },
+  "R1-F3": {
+   "run": "gemma4-31b-128k",
+   "text": "### F3\n- Location: Eq. (21)\n- Category: numerical claim\n- Severity: minor\n- Confidence: high\n- Quote: `\\mu=\\left(2X_\\rmn{p}+\\frac{3}{4}Y_\\rmn{p}\\right)^{-1}, % Eq. (21) where $X_\\rmn{p}=0.76$ and $Y_\\rmn{p}=1-X_\\rmn{p}$ are the primordial hydrogen and helium mass fractions, respectively, so that $\\mu\\approx 0.63$.`\n- Problem: The numerical result of the calculation provided in the equation is incorrect.\n- Evidence: Using the values $X_p = 0.76$ and $Y_p = 0.24$:\n$$\\mu = \\frac{1}{2(0.76) + 0.75(0.24)} = \\frac{1}{1.52 + 0.18} = \\frac{1}{1.7} \\approx 0.5882$$\nThe text claims $\\mu \\approx 0.63$, which is a significant discrepancy from the result of the formula provided.\n- Correction: $\\mu \\approx 0.59$."
+  },
+  "R2-F1": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F1 – **Equation (2) internal shear**  \n- **Location:** Eq. (2) – definition of the internal shear \\(b_i(a)\\).  \n- **Category:** equation  \n- **Severity:** major (affects the ellipsoidal‑collapse dynamics used throughout the paper).  \n- **Confidence:** high  \n- **Quote:**  \n  ```latex\n  b_i(a)=a_1(a)\\,a_2(a)\\,a_3(a)\\int_0^\\infty\\frac{\\dd\\tau}\n  {[a_i^2(a)+1]\\prod_{k=1}^3[a_k^2(a)+1]^{1/2}}-\\frac{2}{3},\n  ```\n- **Problem:** The denominator contains the spurious constant “+ 1”. In the original Bond & Myers (1996) and Angrick & Bartelmann (2010) the integral is over the auxiliary variable \\(\\tau\\):\n  \\[\n  b_i(a)=a_1a_2a_3\\int_0^{\\infty}\n  \\frac{{\\rm d}\\tau}{\\bigl(a_i^{2}+\\tau\\bigr)\\,\n  \\prod_{k=1}^{3}\\bigl(a_k^{2}+\\tau\\bigr)^{1/2}}-\\frac{2}{3}.\n  \\]\n  The “+ 1’’ would artificially suppress the shear for all axes.  \n- **Evidence:** Direct comparison with the published formula (Bond & Myers 1996, Eq. A7) shows the correct integrand depends on \\(\\tau\\), not a constant term.  \n- **Correction:** Replace “\\(+1\\)” by “\\(+\\tau\\)” in both places of the denominator.\n\n---"
+  },
+  "R2-F2": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F2 – **Equation (15) potential‑matter power‑spectrum relation**  \n- **Location:** Eq. (15).  \n- **Category:** equation  \n- **Severity:** major (enters the spectral‑moment calculation and thus all subsequent number‑density predictions).  \n- **Confidence:** high  \n- **Quote:**  \n  ```latex\n  P_\\Phi(k)=\\frac{3}{2}\\frac{\\Omega_\\rmn{m}^2}{a^2}\\frac{H_0^4}{k^4}P_\\delta(k).\n  ```\n- **Problem:** The coefficient is too small by a factor \\(2/3\\). Using the Poisson equation in comoving coordinates,\n  \\[\n  \\Phi(k)= -\\frac{3}{2}\\,\\frac{\\Omega_m H_0^2}{a\\,k^{2}}\\;\\delta(k),\n  \\]\n  which yields\n  \\[\n  P_\\Phi(k)=\\Bigl(\\frac{3}{2}\\Bigr)^{2}\\frac{\\Omega_m^{2}H_0^{4}}{a^{2}k^{4}}\\,P_\\delta(k)=\\frac{9}{4}\\frac{\\Omega_m^{2}H_0^{4}}{a^{2}k^{4}}\\,P_\\delta(k).\n  \\]\n  The manuscript’s prefactor \\(\\tfrac{3}{2}\\) should be \\(\\tfrac{9}{4}\\).  \n- **Evidence:** Straight derivation from the linearised Poisson equation (see, e.g., Peebles 1993, Eq. 13.13).  \n- **Correction:**  \n  ```latex\n  P_\\Phi(k)=\\frac{9}{4}\\frac{\\Omega_\\rmn{m}^2}{a^2}\\frac{H_0^4}{k^4}P_\\delta(k).\n  ```\n\n---"
+  },
+  "R2-F3": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F3 – **Equation (26) merger‑rate formula**  \n- **Location:** Eq. (26).  \n- **Category:** equation  \n- **Severity:** major (the merger correction \\(n_{\\pm}(T)\\) is built on this rate; an incorrect rate propagates to the predicted temperature function).  \n- **Confidence:** high  \n- **Quote:**  \n  ```latex\n  p(M,\\Delta M, z)=\\,\\frac{1}{\\sqrt{2\\pi}}\\left[\\frac{S_1}{S_2(S_1-S_2)}\\right]^{3/2}\n  \\exp\\left[-\\frac{\\omega^2(S_1-S_2)}{2S_1S_2}\\right]\n  \\times\\left|\\frac{\\dd S_2}{\\dd\\Delta M}\\frac{\\dd\\omega}{\\dd z}\\right|\n  ```\n- **Problem:** This expression does **not** correspond to the standard extended Press‑Schechter (EPS) conditional merger rate (Lacey & Cole 1993). The correct EPS rate for a halo of mass \\(M\\) merging with a mass increment \\(\\Delta M\\) at redshift \\(z\\) is  \n  \\[\n  p_{\\rm EPS}(M,\\Delta M,z)=\\frac{1}{\\sqrt{2\\pi}}\\,\n  \\frac{\\omega}{\\bigl(S_1-S_2\\bigr)^{3/2}}\\,\n  \\exp\\!\\left[-\\frac{\\omega^{2}}{2\\bigl(S_1-S_2\\bigr)}\\right]\\,\n  \\Bigl|\\frac{{\\rm d}S_2}{{\\rm d}\\Delta M}\\Bigr|\n  \\Bigl|\\frac{{\\rm d}\\omega}{{\\rm d}z}\\Bigr|,\n  \\]\n  where \\(\\omega\\equiv\\delta_c(z)/D(z)\\) and \\(\\Delta S\\equiv S_1-S_2\\).  \n  The manuscript’s exponent contains the factor \\(\\omega^{2}(S_1-S_2)/(2S_1S_2)\\) and the prefactor \\([S_1/(S_2\\Delta S)]^{3/2}\\); both are incorrect.  \n- **Evidence:** Direct comparison with Eq. (2.13) of Lacey & Cole (1993) and subsequent EPS derivations (e.g. Bond et al. 1991).  \n- **Correction:** Replace Eq. (26) by the EPS expression above.\n\n---"
+  },
+  "R2-F4": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F4 – **Equation (16) collapse‑condition step function**  \n- **Location:** Eq. (16).  \n- **Category:** equation  \n- **Severity:** major (the integral over \\(\\Delta\\Phi\\) determines which potential minima correspond to collapsed objects; a circular definition invalidates the whole mapping).  \n- **Confidence:** high  \n- **Quote:**  \n  ```latex\n  n(\\Phi_\\rmn{l})=\\int_0^\\infty\\dd\\Delta\\Phi\\,\\tilde{n}(\\Phi_\\rmn{l},\\Delta\\Phi)\\,\n  \\uptheta_\\rmn{H}[\\Delta\\Phi-\\Delta\\Phi_\\rmn{c}(\\Phi_\\rmn{l},\\Delta\\Phi)].\n  ```\n- **Problem:** The critical Laplacian \\(\\Delta\\Phi_{\\rm c}\\) is defined in Eq. (17) as a function of \\(\\Phi_{\\rm l}\\) *and* \\(\\Delta\\Phi\\). Consequently the Heaviside argument contains \\(\\Delta\\Phi\\) on both sides, making the condition ill‑posed (it would always be true or false depending on the chosen functional form). In the original Angrick & Bartelmann (2009) the condition is \\(\\Delta\\Phi>\\Delta\\Phi_{\\rm c}(\\Phi_{\\rm l})\\); the collapse threshold depends **only** on the linear potential depth (or equivalently on the smoothing scale).  \n- **Evidence:** Review of the derivation in Angrick & Bartelmann (2009, Sec. 3) shows \\(\\Delta\\Phi_{\\rm c}\\) is set by the linear overdensity \\(\\delta_{\\rm c}\\) which is a function of the smoothing radius \\(R\\) (or \\(\\Phi_{\\rm l}\\)) but not of \\(\\Delta\\Phi\\) itself.  \n- **Correction:**  \n  ```latex\n  n(\\Phi_\\rmn{l})=\\int_0^\\infty\\dd\\Delta\\Phi\\,\n  \\tilde{n}(\\Phi_\\rmn{l},\\Delta\\Phi)\\,\n  \\Theta_{\\rm H}\\!\\bigl[\\Delta\\Phi-\\Delta\\Phi_{\\rm c}(\\Phi_\\rmn{l})\\bigr] .\n  ```\n\n---"
+  },
+  "R2-F5": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F5 – **Table 1: particle masses inconsistent with the stated cosmology and box size**  \n- **Location:** Table 1 (rows “Mass of DM particles” and “Mass of gas particles”).  \n- **Category:** table  \n- **Severity:** major (the quoted particle masses are an order of magnitude too large; any quantitative comparison that relies on the simulation’s mass resolution (e.g. the “100‑particle” cut) is therefore based on incorrect numbers).  \n- **Confidence:** high  \n- **Quote:**  \n  ```latex\n  Mass of DM particles ($h^{-1}\\ \\text{M}_\\odot$)  & $1.371\\times10^{11}$ \\\\\n  Mass of gas particles at $z_\\rmn{ini}$ ($h^{-1}\\ \\text{M}_\\odot$) & $2.38\\times10^{10}$ \\\\\n  ```\n- **Problem:** Using the cosmological parameters (\\(\\Omega_m=0.26\\), \\(\\Omega_b=0.044\\), \\(h=0.72\\)) and a cubic box of side \\(L_{\\rm box}=1200\\;h^{-1}\\) Mpc, the total matter mass in the box is  \n  \\[\n  M_{\\rm tot}= \\rho_{\\rm crit,0}\\,\\Omega_m\\,L_{\\rm box}^3\n    = 2.775\\times10^{11}h^{2}\\,M_\\odot\\,{\\rm Mpc}^{-3}\\times0.26\\times(1200)^3\n    \\approx 6.5\\times10^{19}\\;M_\\odot .\n  \\]\n  With \\(N_{\\rm DM}=960^{3}=8.85\\times10^{8}\\) dark‑matter particles the **correct** DM particle mass is  \n  \\[\n  m_{\\rm dm}= \\frac{\\Omega_{\\rm c}}{\\Omega_m}\\frac{M_{\\rm tot}}{N_{\\rm DM}}\n           \\approx \\frac{0.216}{0.26}\\frac{6.5\\times10^{19}}{8.85\\times10^{8}}\n           \\approx 1.1\\times10^{10}\\;h^{-1}M_\\odot .\n  \\]\n  The table value \\(1.37\\times10^{11}\\;h^{-1}M_\\odot\\) is ≈12 times larger.  \n  A similar calculation for the gas particles (using \\(\\Omega_b/\\Omega_m\\approx0.169\\)) yields a correct gas‑particle mass of ≈\\(4.4\\times10^{9}\\;h^{-1}M_\\odot\\), again far below the quoted \\(2.38\\times10^{10}\\;h^{-1}M_\\odot\\).  \n- **Evidence:** Simple mass‑budget calculation (see above) implemented in Python confirms the discrepancy.  \n- **Correction:** Table 1 should list  \n  - \\(m_{\\rm dm}\\approx1.1\\times10^{10}\\;h^{-1}M_\\odot\\) (or the exact value obtained from the simulation’s initial conditions),  \n  - \\(m_{\\rm gas}\\approx4.4\\times10^{9}\\;h^{-1}M_\\odot\\).  \n  If the authors deliberately used a different mass resolution, the box size or particle number must be changed accordingly; otherwise the current entries are erroneous.\n\n---"
+  },
+  "R2-F6": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F6 – **Mean molecular weight value**  \n- **Location:** Eq. (21) and the accompanying text.  \n- **Category:** equation / numerical claim  \n- **Severity:** minor (the wrong numerical value does not affect the main results, but it is a factual mistake).  \n- **Confidence:** high  \n- **Quote:**  \n  ```latex\n  \\mu=\\left(2X_\\rmn{p}+\\frac{3}{4}\n  Y_\\rmn{p}\\right)^{-1}, % Eq. (21)\n  ... so that $\\mu\\approx 0.63$.\n  ```\n- **Problem:** With \\(X_{\\rm p}=0.76\\) and \\(Y_{\\rm p}=0.24\\) the denominator evaluates to \\(2\\times0.76+0.75\\times0.24=1.52+0.18=1.70\\); thus \\(\\mu=1/1.70\\approx0.588\\), not 0.63.  \n- **Evidence:** Direct arithmetic; confirmed with Python.  \n- **Correction:** Replace “≈ 0.63” by “≈ 0.59” (or 0.588).\n\n---"
+  },
+  "R2-F7": {
+   "run": "gpt-oss-120b-128k",
+   "text": "### F7 – **Citation for the statistics of minima in a Gaussian random field**  \n- **Location:** Section 2.2, first paragraph after Eq. (10).  \n- **Category:** citation  \n- **Severity:** minor (does not affect calculations but mis‑attributes the original derivation).  \n- **Confidence:** high  \n- **Quote:**  \n  > “Based on the statistics of Gaussian random fields \\citep{Lacey1993}, the number density of minima … can be derived analytically …”  \n- **Problem:** Lacey & Cole (1993) discuss halo merger rates, not the BBKS (Bardeen et al. 1986) theory of peaks/minima. The correct original reference for the number density of extrema in a Gaussian field is Bardeen et al. (1986, *ApJ*, 304, 15).  \n- **Evidence:** Bibliographic check of Lacey & Cole (1993) shows no discussion of Gaussian‑field minima.  \n- **Correction:** Cite “Bardeen et al. (1986)” (or BBKS) instead of Lacey & Cole (1993) for the derivation of Eq. (10).\n\n---"
+  },
+  "R3-F1": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F1\n- Location: Eq. (15)\n- Category: equation\n- Severity: major (affects normalization of potential power spectrum, spectral moments, and subsequent clustering predictions)\n- Confidence: high\n- Quote: `P_\\Phi(k)=\\frac{3}{2}\\frac{\\Omega_\\rmn{m}^2}{a^2}\\frac{H_0^4}{k^4}P_\\delta(k).`\n- Problem: The prefactor relating the linear potential power spectrum to the matter power spectrum is incorrect.\n- Evidence: From the linearized Poisson equation in Fourier space, $-k^2 \\tilde{\\Phi}(k) = 4\\pi G \\bar{\\rho}(a) a^2 \\tilde{\\delta}(k)$. Using $\\bar{\\rho}(a) = \\frac{3H_0^2\\Omega_m}{8\\pi G}a^{-3}$, we obtain $\\tilde{\\Phi}(k) = -\\frac{3}{2} \\frac{H_0^2 \\Omega_m}{k^2 a} \\tilde{\\delta}(k)$. Squaring this yields $P_\\Phi(k) = \\frac{9}{4} \\Omega_m^2 H_0^4 a^{-2} k^{-4} P_\\delta(k)$. The manuscript uses $\\frac{3}{2}$ instead of $\\frac{9}{4}$, introducing a factor of $1.5$ error.\n- Correction: Replace `\\frac{3}{2}` with `\\frac{9}{4}`."
+  },
+  "R3-F2": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F2\n- Location: Section 4 (paragraph following Table 2) vs. Section 7 (Summary item 3)\n- Category: consistency\n- Severity: major (contradicts reported precision of the temperature scaling relation used in cosmological constraints)\n- Confidence: high\n- Quote: Section 4: `The rms of the deviations of individual clusters from the fitting relation \\eqref{eq:Trelation} is with 0.31~keV largest for $z=0$...` vs. Section 7: `The rms of the deviations of individual clusters in the simulation from the above relation reaches from 0.12~keV at $z=2$ to 0.21~keV at $z=0$.`\n- Problem: The reported rms deviation at $z=0$ is internally inconsistent within the manuscript.\n- Evidence: Direct textual comparison shows a discrepancy of $0.10$ keV for the same quantity at the same redshift. This affects the quoted scatter in the temperature conversion, which propagates into the error budget for the cosmological parameter constraints.\n- Correction: Verify the correct rms value from the simulation data and update both locations to agree."
+  },
+  "R3-F3": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F3\n- Location: Eq. (21) and surrounding text\n- Category: numerical claim\n- Severity: minor (affects local normalization of the virial temperature relation)\n- Confidence: high\n- Quote: `where $X_\\rmn{p}=0.76$ and $Y_\\rmn{p}=1-X_\\rmn{p}$ are the primordial hydrogen and helium mass fractions, respectively, so that $\\mu\\approx 0.63$.`\n- Problem: The calculated mean molecular weight $\\mu$ does not match the stated primordial mass fractions.\n- Evidence: Using the provided formula $\\mu = (2X_p + \\frac{3}{4}Y_p)^{-1}$ with $X_p=0.76$ and $Y_p=0.24$ yields $\\mu = (1.52 + 0.18)^{-1} = 1/1.70 \\approx 0.588$. The text claims $\\approx 0.63$, which corresponds to $X_p \\approx 0.70$ or a different chemical composition.\n- Correction: Change `\\mu\\approx 0.63` to `\\mu\\approx 0.59`."
+  },
+  "R3-F4": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F4\n- Location: Section 5.2, paragraph after Eq. (40)\n- Category: citation / numerical claim\n- Severity: minor (incorrect parameter value attributed to a cited reference)\n- Confidence: high\n- Quote: `... the index of the primordial power spectrum $n_\\rmn{s}=0.9645$ and $H_0=67.27\\ \\text{km}\\ \\text{s}^{-1}\\ \\text{Mpc}^{-1}$ as inferred from the TT,TE,EE+lowP data \\citep{Planck2015}.`\n- Problem: The spectral index $n_s$ cited does not match the Planck 2015 base $\\Lambda$CDM results.\n- Evidence: Cross-referencing with Planck Collaboration XIII (2015), A&A, 594, A13, Table 2, the TT,TE,EE+lowP baseline $\\Lambda$CDM model reports $n_s = 0.9667 \\pm 0.0041$. The value $0.9645$ corresponds to Planck 2013 or WMAP9 results.\n- Correction: Update $n_s$ to $0.9667$ or cite the correct reference (e.g., Planck 2013 results) if that was the intended source."
+  },
+  "R3-F5": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F5\n- Location: Eq. (14)\n- Category: equation\n- Severity: minor (likely typo in window function definition)\n- Confidence: medium\n- Quote: `\\hat{W}_{\\Phi,\\,\\Delta\\Phi}(k)=\\frac{5\\left[3\\sin u-u\\left(3+u^2\\right)\\cos u\\right]}{2 u^5}`\n- Problem: The formula does not match the standard Fourier transform of a spherical top-hat window function, which is universally used in spectral moment definitions for density/potential fields.\n- Evidence: The standard top-hat window is $\\hat{W}(u) = 3(\\sin u - u \\cos u)/u^3$. The expression given differs significantly and is not a standard result for potential spectral moments. The accompanying text description (\"Fourier transform of the functional form of a homogeneous sphere's gravitational potential\") is physically inconsistent with standard convention.\n- Correction: Replace with the standard top-hat window $\\hat{W}(u) = \\frac{3(\\sin u - u \\cos u)}{u^3}$ or provide a clear derivation and citation if a non-standard window is intentionally used."
+  },
+  "R3-F6": {
+   "run": "qwen3.6-35b-coding-128k",
+   "text": "### F6\n- Location: Section 2.3, paragraph below Eq. (25)\n- Category: prior work\n- Severity: minor\n- Confidence: medium\n- Quote: `which we derive here for the first time, where $S_1\\equiv\\sigma^2(M)$, $S_2\\equiv\\sigma^2(M+\\Delta M)$...`\n- Problem: The claim of deriving the merger rate \"for the first time\" is likely an overstatement.\n- Evidence: The functional form closely resembles established excursion-set-based merger rates (e.g., Bond et al. 1991; Sheth & Tormen 1999; Lacey & Cole 1993). While the specific parameterization or application may be novel, claiming first derivation ignores well-known prior work in peak statistics and halo merger rates.\n- Correction: Rephrase to acknowledge the foundation on prior excursion-set theory or cite relevant earlier works in the field."
+  },
+  "R4-F1": {
+   "run": "recompute",
+   "text": "### F1\n- Location: Section 2.2, paragraph after Eq. (20)\n- Category: equation\n- Severity: major\n- Confidence: high\n- Quote: `μ = (2X_p + 3/4 Y_p)^{-1}, where X_p = 0.76 and Y_p = 1 - X_p are the primordial hydrogen and helium mass fractions, respectively, so that μ ≈ 0.63.`\n- Problem: The stated formula with the stated abundances gives μ = 0.5882, not 0.63. The paper explicitly gives X_p = 0.76, Y_p = 0.24, and the formula μ = (2X_p + 3/4 Y_p)^{-1}. Computing: 2(0.76) + 3/4(0.24) = 1.52 + 0.18 = 1.70, so μ = 1/1.70 = 0.5882. The value 0.63 disagrees by 6.6% (absolute difference 0.042). If the intended value is 0.63, the coefficient of Y_p should be approximately 0.28 (close to 1/4) rather than 3/4.\n- Evidence: `check_mu.py` output:\n  ```\n  2*X_p + 3/4*Y_p = 1.7\n  mu computed from Eq. (21) = 0.588235\n  mu stated in paper        = 0.63\n  difference                 = -0.041765\n  relative difference        = -6.63%\n  With coefficient 1/4: mu = 0.6329\n  ```\n- Correction: Either the formula should be μ = (2X_p + 1/4 Y_p)^{-1} (giving μ ≈ 0.633 ≈ 0.63), or the stated value should be μ ≈ 0.59."
+  },
+  "R4-F2": {
+   "run": "recompute",
+   "text": "### F2\n- Location: Section 5.2, around Eq. (48)\n- Category: equation\n- Severity: major\n- Confidence: high\n- Quote: `For 68 per cent confidence and p=2, it follows that t=2.3, while for 95 per cent confidence, t=4.605.`\n- Problem: For a χ² distribution with p = 2 degrees of freedom, the threshold for 95% confidence is t = 5.991, not 4.605. The value 4.605 corresponds to 90% confidence (F(4.605) = 0.9000). The 68% confidence value t = 2.3 is approximately correct (exact: 2.279).\n- Evidence: `check_confidence.py` output:\n  ```\n  Confidence level 95%: t = 5.9915\n  Paper's t=4.605 corresponds to 90.00% confidence (should be 95%)\n  Correct t for 95% confidence (p=2): 5.9915\n  Paper says: 4.605\n  Discrepancy: 1.3865\n  For comparison, t for 90% confidence (p=2): 4.6052\n  ```\n- Correction: t should be 5.991 for 95% confidence (or the text should say \"90 per cent confidence\" if 4.605 was intentional)."
+  },
+  "R4-F3": {
+   "run": "recompute",
+   "text": "### F3\n- Location: Section 4 (around Eq. 39) and Section 7 (Summary point 3)\n- Category: consistency\n- Severity: minor\n- Confidence: high\n- Quote: Section 4: `The rms of the deviations of individual clusters from the fitting relation (39) is with 0.31 keV largest for z=0`\n  Section 7: `The rms of the deviations of individual clusters in the simulation from the above relation reaches from 0.12 keV at z=2 to 0.21 keV at z=0.`\n- Problem: The rms of the deviations from the temperature relation fit at z = 0 is stated as 0.31 keV in Section 4 but as 0.21 keV in Section 7. Both describe the same quantity (the scatter of individual clusters around the T_sl vs T_mw fit at z ≈ 0). The difference is 0.1 keV (32% relative), which is significant compared to the quoted precision (3 decimal places in Table 2).\n- Evidence: `check_rms.py` output:\n  ```\n  z=0: Section 4 says 0.31 keV, Section 7 says 0.21 keV\n  Difference at z=0: 0.1 keV (32% relative)\n  *** INCONSISTENCY: RMS at z=0 differs by 0.1 keV between Section 4 and Section 7 ***\n  ```\n- Correction: One of the two values (0.31 or 0.21 keV at z=0) is incorrect."
+  },
+  "R4-F4": {
+   "run": "recompute",
+   "text": "### F4\n- Location: Section 4, paragraph after Table 2\n- Category: numerical claim\n- Severity: minor\n- Confidence: medium\n- Quote: `Additionally, the higher the redshift, the closer to unity is the parameter b.`\n- Problem: The parameter b is not strictly monotonically increasing with redshift. At z = 1.50557, b = 0.9265, which is lower than at z = 1.00131 (b = 0.9399). The overall trend is increasing, but the claim of monotonicity is not satisfied.\n- Evidence: `check_table2.py` output:\n  ```\n  b(1.50557) = 0.9265 < b(1.00131) = 0.9399 (DECREASED!)\n  ```\n- Correction: The claim should be qualified as \"generally increasing\" or the text should note the non-monotonicity at z ≈ 1.5."
+  }
+ },
+ "groups": [
+  {
+   "ids": [
+    "R1-F1",
+    "R2-F2",
+    "R3-F1"
+   ],
+   "title": "Incorrect prefactor in potential‑matter power spectrum relation (Eq. 15)",
+   "gid": "G01",
+   "runs": [
+    "gemma4-31b-128k",
+    "gpt-oss-120b-128k",
+    "qwen3.6-35b-coding-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R1-F2",
+    "R4-F2"
+   ],
+   "title": "Wrong 95 % χ² value in Eq. 48",
+   "gid": "G02",
+   "runs": [
+    "gemma4-31b-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R1-F3",
+    "R2-F6",
+    "R3-F3",
+    "R4-F1"
+   ],
+   "title": "Incorrect μ value from primordial abundances (Eq. 21)",
+   "gid": "G03",
+   "runs": [
+    "gemma4-31b-128k",
+    "gpt-oss-120b-128k",
+    "qwen3.6-35b-coding-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F1"
+   ],
+   "title": "Spurious '+1' in denominator of internal shear integral (Eq. 2)",
+   "gid": "G04",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F3"
+   ],
+   "title": "Incorrect extended Press‑Schechter merger‑rate expression (Eq. 26)",
+   "gid": "G05",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F4"
+   ],
+   "title": "Self‑referential ΔΦ threshold in collapse condition (Eq. 16)",
+   "gid": "G06",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F5"
+   ],
+   "title": "Table 1 DM and gas particle masses inconsistent with cosmology",
+   "gid": "G07",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R2-F7"
+   ],
+   "title": "Incorrect reference for minima statistics of Gaussian random field",
+   "gid": "G08",
+   "runs": [
+    "gpt-oss-120b-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F2",
+    "R4-F3"
+   ],
+   "title": "Inconsistent rms deviation values for temperature relation",
+   "gid": "G09",
+   "runs": [
+    "qwen3.6-35b-coding-128k",
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R4-F4"
+   ],
+   "title": "Claim of monotonic increase of parameter b with redshift inaccurate",
+   "gid": "G10",
+   "runs": [
+    "recompute"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F5"
+   ],
+   "title": "Incorrect Fourier‑space window function expression (Eq. 14)",
+   "gid": "G11",
+   "runs": [
+    "qwen3.6-35b-coding-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F4"
+   ],
+   "title": "Incorrect n_s value attributed to Planck 2015",
+   "gid": "G12",
+   "runs": [
+    "qwen3.6-35b-coding-128k"
+   ]
+  },
+  {
+   "ids": [
+    "R3-F6"
+   ],
+   "title": "Unjustified claim of first derivation of merger‑rate formula",
+   "gid": "G13",
+   "runs": [
+    "qwen3.6-35b-coding-128k"
+   ]
+  }
+ ]
+}

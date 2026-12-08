@@ -1,0 +1,16 @@
+21:10:17 start paper_B_v3
+21:11:23 refute G01 (3 reports): confirmed, exit 0, 1.0 min - Incorrect prefactor in potential‑matter power spectrum relation (Eq. 15)
+21:11:48 refute G02 (2 reports): confirmed, exit 0, 0.4 min - Wrong 95 % χ² value in Eq. 48
+21:12:14 refute G03 (4 reports): confirmed, exit 0, 0.4 min - Incorrect μ value from primordial abundances (Eq. 21)
+21:13:28 refute G04 (1 reports): confirmed, exit 0, 1.2 min - Spurious '+1' in denominator of internal shear integral (Eq. 2)
+21:16:55 refute G05 (1 reports): confirmed, exit 0, 3.5 min - Incorrect extended Press‑Schechter merger‑rate expression (Eq. 26)
+21:17:42 refute G06 (1 reports): refuted, exit 0, 0.8 min - Self‑referential ΔΦ threshold in collapse condition (Eq. 16)
+21:23:16 refute G07 (1 reports): confirmed, exit 0, 5.6 min - Table 1 DM and gas particle masses inconsistent with cosmology
+21:23:51 refute G08 (1 reports): confirmed, exit 0, 0.6 min - Incorrect reference for minima statistics of Gaussian random field
+21:24:20 refute G09 (2 reports): confirmed, exit 0, 0.5 min - Inconsistent rms deviation values for temperature relation
+21:24:53 refute G10 (1 reports): confirmed, exit 0, 0.6 min - Claim of monotonic increase of parameter b with redshift inaccurate
+21:25:40 refute G11 (1 reports): refuted, exit 0, 0.8 min - Incorrect Fourier‑space window function expression (Eq. 14)
+21:39:22 refute G12 (1 reports): confirmed, exit 0, 13.7 min - Incorrect n_s value attributed to Planck 2015
+21:39:55 refute G13 (1 reports): refuted, exit 0, 0.6 min - Unjustified claim of first derivation of merger‑rate formula
+21:39:55 report: 10 confirmed, 0 unclear, 3 refuted
+21:39:55 done after 29.6 min
